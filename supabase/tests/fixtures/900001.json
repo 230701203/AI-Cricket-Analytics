@@ -1,0 +1,26 @@
+{
+  "info": {
+    "dates": ["2026-03-01"], "gender": "male", "team_type": "international", "match_type": "T20", "overs": 20,
+    "teams": ["India", "Ireland"], "venue": "Test Fixture Ground", "city": "Nowhere",
+    "toss": { "winner": "Ireland", "decision": "field" },
+    "outcome": { "winner": "India", "by": { "runs": 7 } },
+    "players": { "India": ["Bat One", "Bat Two", "Bowl One"], "Ireland": ["Opp Bat", "Opp Bowl", "Opp Keeper"] },
+    "registry": { "people": { "Bat One": "aaaa0001", "Bat Two": "aaaa0002", "Bowl One": "aaaa0003", "Opp Bat": "bbbb0001", "Opp Bowl": "bbbb0002", "Opp Keeper": "bbbb0003" } }
+  },
+  "innings": [
+    { "team": "India", "overs": [ { "over": 0, "deliveries": [
+      { "batter": "Bat One", "bowler": "Opp Bowl", "non_striker": "Bat Two", "runs": { "batter": 4, "extras": 0, "total": 4 } },
+      { "batter": "Bat One", "bowler": "Opp Bowl", "non_striker": "Bat Two", "runs": { "batter": 0, "extras": 1, "total": 1 }, "extras": { "wides": 1 } },
+      { "batter": "Bat One", "bowler": "Opp Bowl", "non_striker": "Bat Two", "runs": { "batter": 6, "extras": 1, "total": 7 }, "extras": { "noballs": 1 } },
+      { "batter": "Bat One", "bowler": "Opp Bowl", "non_striker": "Bat Two", "runs": { "batter": 0, "extras": 2, "total": 2 }, "extras": { "byes": 2 } },
+      { "batter": "Bat One", "bowler": "Opp Bowl", "non_striker": "Bat Two", "runs": { "batter": 0, "extras": 0, "total": 0 }, "wickets": [ { "kind": "caught", "player_out": "Bat One", "fielders": [ { "name": "Opp Keeper" } ] } ] }
+    ] } ] },
+    { "team": "Ireland", "overs": [ { "over": 0, "deliveries": [
+      { "batter": "Opp Bat", "bowler": "Bowl One", "non_striker": "Opp Bowl", "runs": { "batter": 1, "extras": 0, "total": 1 } },
+      { "batter": "Opp Bowl", "bowler": "Bowl One", "non_striker": "Opp Bat", "runs": { "batter": 0, "extras": 0, "total": 0 }, "wickets": [ { "kind": "run out", "player_out": "Opp Bat", "fielders": [ { "name": "Bat Two" } ] } ] }
+    ] } ] },
+    { "team": "Ireland", "super_over": true, "overs": [ { "over": 0, "deliveries": [
+      { "batter": "Opp Bowl", "bowler": "Bowl One", "non_striker": "Opp Keeper", "runs": { "batter": 6, "extras": 0, "total": 6 } }
+    ] } ] }
+  ]
+}

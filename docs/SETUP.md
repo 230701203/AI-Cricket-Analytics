@@ -27,3 +27,25 @@ organisation. Management can read, but not change, the work of others in the sam
 
 `npm run test:db` applies the migrations to a temporary local Postgres and checks the security rules.
 It needs Postgres 15 or newer installed. It does not touch your Supabase project.
+
+## Import match data
+
+The importer loads the last three years of men's Tests, ODIs and T20Is involving India, Australia,
+England, Pakistan or New Zealand from [Cricsheet](https://cricsheet.org). Running it again updates
+matches without duplicating them.
+
+It needs your database connection string: in Supabase, click **Connect** and copy the **Session pooler**
+string, then put your database password in it. Treat it like a password.
+
+**On GitHub (works from a phone):**
+
+1. In the repository, open **Settings > Secrets and variables > Actions** and add a secret named
+   `DATABASE_URL` with that string.
+2. Open **Actions > Import Cricsheet matches > Run workflow**. The button appears once the workflow
+   is merged into `main`.
+
+**On a computer:** `DATABASE_URL="..." npm run import:cricsheet`. Add `-- --dry-run` to count without writing.
+
+The free plan allows 500 MB. Check the size under **Reports > Database** after the first import.
+
+Match data is from Cricsheet, under the Open Data Commons Attribution License. The app will show this credit wherever the data appears.

@@ -43,7 +43,7 @@ Supabase secrets and never committed.
 
 - [x] 1. Cleanup and MVC foundation
 - [ ] 2. Supabase schema, login, roles, security rules (built; awaiting a test against a real project)
-- [ ] 3. Cricsheet import and statistics
+- [ ] 3. Cricsheet import and statistics (built; awaiting the first real import)
 - [ ] 4. Teams and players
 - [ ] 5. Dashboard and analytics
 - [ ] 6. Matches, tournaments, scoring
@@ -55,3 +55,5 @@ Supabase secrets and never committed.
 - [ ] 12. Live data sync
 - [ ] 13. Reports and export
 - [ ] 14. Testing, documentation, deployment
+
+Match data: [Cricsheet](https://cricsheet.org), Open Data Commons Attribution License.

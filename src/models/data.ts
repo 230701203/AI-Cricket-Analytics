@@ -128,6 +128,8 @@ export const matchesQuery = queryOptions({
         .select(
           "*, home:home_team_id(*), away:away_team_id(*), venue:venue_id(*), tournament:tournament_id(name), innings(*)",
         )
+        // Imported matches are shown once the match screens are rebuilt (stage 6).
+        .eq("source", "manual")
         .order("scheduled_at", { ascending: true });
       if (!error && data && data.length > 0) {
         return data as unknown as Match[];
@@ -212,6 +214,7 @@ export function matchQuery(id: string) {
             "*, home:home_team_id(*), away:away_team_id(*), venue:venue_id(*), tournament:tournament_id(id, name), match_squads(*), innings(*)",
           )
           .eq("id", id)
+          .eq("source", "manual")
           .maybeSingle();
         if (!error && data) return data as unknown as Match;
       } catch {
