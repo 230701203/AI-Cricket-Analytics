@@ -131,7 +131,7 @@ export function AppShell({
             ))}
           </div>
         </header>
-        <main className="px-5 py-6">{children}</main>
+        <main className="px-5 pt-6 pb-28">{children}</main>
       </div>
       <AIChatBotWidget />
     </div>

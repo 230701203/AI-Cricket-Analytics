@@ -17,8 +17,6 @@ import {
   INITIAL_TOURNAMENTS,
   INITIAL_VENUES,
   type Auction,
-  type Ball,
-  type Innings,
   type Match,
   type PitchReport,
   type Tournament,
@@ -203,49 +201,6 @@ export const profileQuery = queryOptions({
   staleTime: 60_000,
 });
 
-export function matchQuery(id: string) {
-  return queryOptions({
-    queryKey: qk.match(id),
-    queryFn: async (): Promise<Match | null> => {
-      try {
-        const { data, error } = await supabase
-          .from("matches")
-          .select(
-            "*, home:home_team_id(*), away:away_team_id(*), venue:venue_id(*), tournament:tournament_id(id, name), match_squads(*), innings(*)",
-          )
-          .eq("id", id)
-          .eq("source", "manual")
-          .maybeSingle();
-        if (!error && data) return data as unknown as Match;
-      } catch {
-        // Fall back
-      }
-      const matches = getLocal<Match[]>(LS_KEYS.matches, INITIAL_MATCHES);
-      return matches.find((m) => m.id === id) || null;
-    },
-  });
-}
-
-export function tournamentQuery(id: string) {
-  return queryOptions({
-    queryKey: qk.tournament(id),
-    queryFn: async (): Promise<Tournament | null> => {
-      try {
-        const { data, error } = await supabase
-          .from("tournaments")
-          .select("*, tournament_teams(*, teams(*))")
-          .eq("id", id)
-          .maybeSingle();
-        if (!error && data) return data as unknown as Tournament;
-      } catch {
-        // Fall back
-      }
-      const tournaments = getLocal<Tournament[]>(LS_KEYS.tournaments, INITIAL_TOURNAMENTS);
-      return tournaments.find((t) => t.id === id) || null;
-    },
-  });
-}
-
 export function auctionQuery(id: string) {
   return queryOptions({
     queryKey: qk.auction(id),
@@ -269,113 +224,6 @@ export function auctionQuery(id: string) {
 /* ------------------------------------------------------------------ */
 /* CRUD Mutation helpers (Local Storage + Supabase)                    */
 /* ------------------------------------------------------------------ */
-
-export function saveLocalTournaments(tournaments: Tournament[]) {
-  setLocal(LS_KEYS.tournaments, tournaments);
-}
-
-export function createLocalTournament(t: Omit<Tournament, "id" | "created_at">): Tournament {
-  const list = getLocal<Tournament[]>(LS_KEYS.tournaments, INITIAL_TOURNAMENTS);
-  const newT: Tournament = {
-    ...t,
-    id: `tourn-${Date.now()}`,
-    created_at: new Date().toISOString(),
-  };
-  const updated = [newT, ...list];
-  setLocal(LS_KEYS.tournaments, updated);
-  return newT;
-}
-
-export function saveLocalMatches(matches: Match[]) {
-  setLocal(LS_KEYS.matches, matches);
-}
-
-export function createLocalMatch(m: Omit<Match, "id" | "created_at">): Match {
-  const list = getLocal<Match[]>(LS_KEYS.matches, INITIAL_MATCHES);
-  const newMatch: Match = {
-    ...m,
-    id: `match-${Date.now()}`,
-    created_at: new Date().toISOString(),
-    innings: m.innings || [
-      {
-        id: `inn-${Date.now()}-1`,
-        match_id: `match-${Date.now()}`,
-        number: 1,
-        batting_team_id: m.home_team_id,
-        bowling_team_id: m.away_team_id,
-        runs: 0,
-        wickets: 0,
-        balls: 0,
-        extras: 0,
-        is_complete: false,
-      },
-      {
-        id: `inn-${Date.now()}-2`,
-        match_id: `match-${Date.now()}`,
-        number: 2,
-        batting_team_id: m.away_team_id,
-        bowling_team_id: m.home_team_id,
-        runs: 0,
-        wickets: 0,
-        balls: 0,
-        extras: 0,
-        is_complete: false,
-      },
-    ],
-    balls: [],
-  };
-  const updated = [newMatch, ...list];
-  setLocal(LS_KEYS.matches, updated);
-  return newMatch;
-}
-
-export function updateLocalMatch(match: Match) {
-  const list = getLocal<Match[]>(LS_KEYS.matches, INITIAL_MATCHES);
-  const idx = list.findIndex((m) => m.id === match.id);
-  if (idx !== -1) {
-    list[idx] = match;
-  } else {
-    list.unshift(match);
-  }
-  setLocal(LS_KEYS.matches, list);
-}
-
-export function recordMatchBall(
-  matchId: string,
-  ball: Omit<Ball, "id" | "created_at">,
-): Match | null {
-  const list = getLocal<Match[]>(LS_KEYS.matches, INITIAL_MATCHES);
-  const match = list.find((m) => m.id === matchId);
-  if (!match) return null;
-
-  const currentInnings = match.innings?.[0];
-  if (!currentInnings) return match;
-
-  const newBall: Ball = {
-    ...ball,
-    id: `b-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
-    created_at: new Date().toISOString(),
-  };
-
-  match.balls = [newBall, ...(match.balls || [])];
-  currentInnings.runs += ball.runs_off_bat + ball.extra_runs;
-  if (ball.extra_runs > 0) currentInnings.extras += ball.extra_runs;
-  if (ball.extra_type !== "wide" && ball.extra_type !== "no-ball") {
-    currentInnings.balls += 1;
-  }
-  if (ball.is_wicket) {
-    currentInnings.wickets += 1;
-  }
-
-  // Auto-finish if 10 wickets or 20 overs
-  const totalOvers = match.overs || 20;
-  if (currentInnings.wickets >= 10 || currentInnings.balls >= totalOvers * 6) {
-    currentInnings.is_complete = true;
-  }
-
-  updateLocalMatch(match);
-  return match;
-}
 
 export function saveLocalPitchReport(report: Omit<PitchReport, "id" | "created_at">): PitchReport {
   const list = getLocal<PitchReport[]>(LS_KEYS.pitchReports, []);

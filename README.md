@@ -46,7 +46,7 @@ Supabase secrets and never committed.
 - [x] 3. Cricsheet import and statistics
 - [x] 4. Teams and players
 - [ ] 5. Dashboard and analytics (built on real data; awaiting a signed-in check)
-- [ ] 6. Matches, tournaments, scoring
+- [ ] 6. Matches, tournaments, scoring (built; awaiting a signed-in check)
 - [ ] 7. Squad and Playing XI
 - [ ] 8. Pitch, opponent and prediction with Gemini
 - [ ] 9. Player development and training

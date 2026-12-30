@@ -17,13 +17,13 @@ import { Route as AuthenticatedAnalyticsRouteImport } from './routes/_authentica
 import { Route as AuthenticatedAssistantRouteImport } from './routes/_authenticated/assistant'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedDevelopmentRouteImport } from './routes/_authenticated/development'
-import { Route as AuthenticatedMatchesRouteImport } from './routes/_authenticated/matches'
 import { Route as AuthenticatedOpponentRouteImport } from './routes/_authenticated/opponent'
 import { Route as AuthenticatedPitchRouteImport } from './routes/_authenticated/pitch'
 import { Route as AuthenticatedReportsRouteImport } from './routes/_authenticated/reports'
 import { Route as AuthenticatedSelectionRouteImport } from './routes/_authenticated/selection'
 import { Route as AuthenticatedTeamsRouteImport } from './routes/_authenticated/teams'
 import { Route as AuthenticatedTournamentsRouteImport } from './routes/_authenticated/tournaments'
+import { Route as AuthenticatedMatchesIndexRouteImport } from './routes/_authenticated/matches.index'
 import { Route as AuthenticatedMatchesMatchIdRouteImport } from './routes/_authenticated/matches.$matchId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -66,11 +66,6 @@ const AuthenticatedDevelopmentRoute =
     path: '/development',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedMatchesRoute = AuthenticatedMatchesRouteImport.update({
-  id: '/matches',
-  path: '/matches',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedOpponentRoute = AuthenticatedOpponentRouteImport.update({
   id: '/opponent',
   path: '/opponent',
@@ -102,11 +97,17 @@ const AuthenticatedTournamentsRoute =
     path: '/tournaments',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedMatchesIndexRoute =
+  AuthenticatedMatchesIndexRouteImport.update({
+    id: '/matches/',
+    path: '/matches/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedMatchesMatchIdRoute =
   AuthenticatedMatchesMatchIdRouteImport.update({
-    id: '/$matchId',
-    path: '/$matchId',
-    getParentRoute: () => AuthenticatedMatchesRoute,
+    id: '/matches/$matchId',
+    path: '/matches/$matchId',
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
@@ -117,7 +118,6 @@ export interface FileRoutesByFullPath {
   '/assistant': typeof AuthenticatedAssistantRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/development': typeof AuthenticatedDevelopmentRoute
-  '/matches': typeof AuthenticatedMatchesRouteWithChildren
   '/opponent': typeof AuthenticatedOpponentRoute
   '/pitch': typeof AuthenticatedPitchRoute
   '/reports': typeof AuthenticatedReportsRoute
@@ -125,6 +125,7 @@ export interface FileRoutesByFullPath {
   '/teams': typeof AuthenticatedTeamsRoute
   '/tournaments': typeof AuthenticatedTournamentsRoute
   '/matches/$matchId': typeof AuthenticatedMatchesMatchIdRoute
+  '/matches/': typeof AuthenticatedMatchesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -134,7 +135,6 @@ export interface FileRoutesByTo {
   '/assistant': typeof AuthenticatedAssistantRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/development': typeof AuthenticatedDevelopmentRoute
-  '/matches': typeof AuthenticatedMatchesRouteWithChildren
   '/opponent': typeof AuthenticatedOpponentRoute
   '/pitch': typeof AuthenticatedPitchRoute
   '/reports': typeof AuthenticatedReportsRoute
@@ -142,6 +142,7 @@ export interface FileRoutesByTo {
   '/teams': typeof AuthenticatedTeamsRoute
   '/tournaments': typeof AuthenticatedTournamentsRoute
   '/matches/$matchId': typeof AuthenticatedMatchesMatchIdRoute
+  '/matches': typeof AuthenticatedMatchesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -153,7 +154,6 @@ export interface FileRoutesById {
   '/_authenticated/assistant': typeof AuthenticatedAssistantRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/development': typeof AuthenticatedDevelopmentRoute
-  '/_authenticated/matches': typeof AuthenticatedMatchesRouteWithChildren
   '/_authenticated/opponent': typeof AuthenticatedOpponentRoute
   '/_authenticated/pitch': typeof AuthenticatedPitchRoute
   '/_authenticated/reports': typeof AuthenticatedReportsRoute
@@ -161,6 +161,7 @@ export interface FileRoutesById {
   '/_authenticated/teams': typeof AuthenticatedTeamsRoute
   '/_authenticated/tournaments': typeof AuthenticatedTournamentsRoute
   '/_authenticated/matches/$matchId': typeof AuthenticatedMatchesMatchIdRoute
+  '/_authenticated/matches/': typeof AuthenticatedMatchesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -172,7 +173,6 @@ export interface FileRouteTypes {
     | '/assistant'
     | '/dashboard'
     | '/development'
-    | '/matches'
     | '/opponent'
     | '/pitch'
     | '/reports'
@@ -180,6 +180,7 @@ export interface FileRouteTypes {
     | '/teams'
     | '/tournaments'
     | '/matches/$matchId'
+    | '/matches/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -189,7 +190,6 @@ export interface FileRouteTypes {
     | '/assistant'
     | '/dashboard'
     | '/development'
-    | '/matches'
     | '/opponent'
     | '/pitch'
     | '/reports'
@@ -197,6 +197,7 @@ export interface FileRouteTypes {
     | '/teams'
     | '/tournaments'
     | '/matches/$matchId'
+    | '/matches'
   id:
     | '__root__'
     | '/'
@@ -207,7 +208,6 @@ export interface FileRouteTypes {
     | '/_authenticated/assistant'
     | '/_authenticated/dashboard'
     | '/_authenticated/development'
-    | '/_authenticated/matches'
     | '/_authenticated/opponent'
     | '/_authenticated/pitch'
     | '/_authenticated/reports'
@@ -215,6 +215,7 @@ export interface FileRouteTypes {
     | '/_authenticated/teams'
     | '/_authenticated/tournaments'
     | '/_authenticated/matches/$matchId'
+    | '/_authenticated/matches/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -281,13 +282,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDevelopmentRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/matches': {
-      id: '/_authenticated/matches'
-      path: '/matches'
-      fullPath: '/matches'
-      preLoaderRoute: typeof AuthenticatedMatchesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/opponent': {
       id: '/_authenticated/opponent'
       path: '/opponent'
@@ -330,26 +324,22 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTournamentsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/matches/': {
+      id: '/_authenticated/matches/'
+      path: '/matches'
+      fullPath: '/matches/'
+      preLoaderRoute: typeof AuthenticatedMatchesIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/matches/$matchId': {
       id: '/_authenticated/matches/$matchId'
-      path: '/$matchId'
+      path: '/matches/$matchId'
       fullPath: '/matches/$matchId'
       preLoaderRoute: typeof AuthenticatedMatchesMatchIdRouteImport
-      parentRoute: typeof AuthenticatedMatchesRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
   }
 }
-
-interface AuthenticatedMatchesRouteChildren {
-  AuthenticatedMatchesMatchIdRoute: typeof AuthenticatedMatchesMatchIdRoute
-}
-
-const AuthenticatedMatchesRouteChildren: AuthenticatedMatchesRouteChildren = {
-  AuthenticatedMatchesMatchIdRoute: AuthenticatedMatchesMatchIdRoute,
-}
-
-const AuthenticatedMatchesRouteWithChildren =
-  AuthenticatedMatchesRoute._addFileChildren(AuthenticatedMatchesRouteChildren)
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAccountRoute: typeof AuthenticatedAccountRoute
@@ -357,13 +347,14 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAssistantRoute: typeof AuthenticatedAssistantRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedDevelopmentRoute: typeof AuthenticatedDevelopmentRoute
-  AuthenticatedMatchesRoute: typeof AuthenticatedMatchesRouteWithChildren
   AuthenticatedOpponentRoute: typeof AuthenticatedOpponentRoute
   AuthenticatedPitchRoute: typeof AuthenticatedPitchRoute
   AuthenticatedReportsRoute: typeof AuthenticatedReportsRoute
   AuthenticatedSelectionRoute: typeof AuthenticatedSelectionRoute
   AuthenticatedTeamsRoute: typeof AuthenticatedTeamsRoute
   AuthenticatedTournamentsRoute: typeof AuthenticatedTournamentsRoute
+  AuthenticatedMatchesMatchIdRoute: typeof AuthenticatedMatchesMatchIdRoute
+  AuthenticatedMatchesIndexRoute: typeof AuthenticatedMatchesIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -372,13 +363,14 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAssistantRoute: AuthenticatedAssistantRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedDevelopmentRoute: AuthenticatedDevelopmentRoute,
-  AuthenticatedMatchesRoute: AuthenticatedMatchesRouteWithChildren,
   AuthenticatedOpponentRoute: AuthenticatedOpponentRoute,
   AuthenticatedPitchRoute: AuthenticatedPitchRoute,
   AuthenticatedReportsRoute: AuthenticatedReportsRoute,
   AuthenticatedSelectionRoute: AuthenticatedSelectionRoute,
   AuthenticatedTeamsRoute: AuthenticatedTeamsRoute,
   AuthenticatedTournamentsRoute: AuthenticatedTournamentsRoute,
+  AuthenticatedMatchesMatchIdRoute: AuthenticatedMatchesMatchIdRoute,
+  AuthenticatedMatchesIndexRoute: AuthenticatedMatchesIndexRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
