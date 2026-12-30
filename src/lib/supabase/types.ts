@@ -687,6 +687,7 @@ export type Database = {
           full_name: string;
           id: string;
           is_captain: boolean;
+          last_played: string | null;
           role: Database["public"]["Enums"]["player_role"] | null;
           team_id: string;
         };
@@ -702,6 +703,7 @@ export type Database = {
           full_name: string;
           id?: string;
           is_captain?: boolean;
+          last_played?: string | null;
           role?: Database["public"]["Enums"]["player_role"] | null;
           team_id: string;
         };
@@ -716,6 +718,7 @@ export type Database = {
           full_name?: string;
           id?: string;
           is_captain?: boolean;
+          last_played?: string | null;
           role?: Database["public"]["Enums"]["player_role"] | null;
           team_id?: string;
         };
@@ -1160,6 +1163,7 @@ export type Database = {
         Returns: boolean;
       };
       manages: { Args: { _owner: string }; Returns: boolean };
+      refresh_player_profiles: { Args: never; Returns: undefined };
     };
     Enums: {
       app_role: "management" | "coach" | "analyst" | "player";

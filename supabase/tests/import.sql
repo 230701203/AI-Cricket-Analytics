@@ -29,3 +29,8 @@ select pg_temp.check('team and venue views',
   (select sum(won) from public.team_stats) = 1 and (select avg_first_innings from public.venue_stats) = 14);
 select pg_temp.check('opponents are stored but not tracked',
   (select not is_tracked from public.teams where name = 'Ireland'));
+select pg_temp.check('roles and last match are estimated from the matches',
+  (select (role::text, last_played) = ('batter', date '2026-03-01') from public.players where cricsheet_id = 'aaaa0001')
+  and (select role::text = 'bowler' from public.players where cricsheet_id = 'aaaa0003'));
+select pg_temp.check('a signed-in user cannot recompute profiles',
+  not has_function_privilege('authenticated', 'public.refresh_player_profiles()', 'execute'));

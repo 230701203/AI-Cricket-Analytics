@@ -67,6 +67,7 @@ async function main() {
         }
       }
     }
+    await db?.query("select public.refresh_player_profiles()");
     const summary = `${matches} matches, ${balls} deliveries since ${since}${dryRun ? " (dry run)" : ""}`;
     console.log(`${summary}; ${failed.length} failed`);
     failed.slice(0, 10).forEach((f) => console.error(`  ${f}`));
