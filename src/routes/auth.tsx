@@ -1,25 +1,15 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { Sparkles, Shield, UserCheck } from "lucide-react";
-import { toast } from "sonner";
+import { useState } from "react";
+import { Sparkles } from "lucide-react";
 
-import { supabase } from "../integrations/supabase/client";
-import { lovable } from "../integrations/lovable/index";
-import { setDemoUser } from "../lib/data";
-import { Button } from "../components/ui/button";
-import { Input } from "../components/ui/input";
-import { Label } from "../components/ui/label";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "../components/ui/select";
-import { ROLE_LABELS, type AppRole } from "../lib/cricket";
+import { useAuthActions } from "@/controllers/useAuthActions";
+import { redirectIfSignedIn } from "@/controllers/guards";
+import { Button } from "@/views/components/ui/button";
+import { Input } from "@/views/components/ui/input";
+import { Label } from "@/views/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/views/components/ui/tabs";
 import heroImage from "../assets/hero-stadium.jpg";
-import { TimeClock } from "../components/layout/TimeClock";
+import { TimeClock } from "@/views/components/layout/TimeClock";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -37,91 +27,26 @@ export const Route = createFileRoute("/auth")({
       { name: "robots", content: "noindex" },
     ],
   }),
+  beforeLoad: redirectIfSignedIn,
   component: AuthPage,
 });
 
 function AuthPage() {
   const navigate = useNavigate();
-  const [loading, setLoading] = useState(false);
+  const { loading, signIn: doSignIn, signUp: doSignUp } = useAuthActions();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [organization, setOrganization] = useState("");
-  const [role, setRole] = useState<AppRole>("coach");
-
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session) navigate({ to: "/dashboard" });
-    });
-  }, [navigate]);
 
   async function signIn(e: React.FormEvent) {
     e.preventDefault();
-    setLoading(true);
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    setLoading(false);
-    if (error) {
-      toast.error(error.message);
-      return;
-    }
-    toast.success("Welcome back");
-    navigate({ to: "/dashboard" });
+    if (await doSignIn(email, password)) navigate({ to: "/dashboard" });
   }
 
   async function signUp(e: React.FormEvent) {
     e.preventDefault();
-    setLoading(true);
-    const { error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        emailRedirectTo: `${window.location.origin}/dashboard`,
-        data: { full_name: fullName, organization, role },
-      },
-    });
-    setLoading(false);
-    if (error) {
-      toast.error(error.message);
-      return;
-    }
-    const { data } = await supabase.auth.getSession();
-    if (data.session) {
-      toast.success("Account created");
-      navigate({ to: "/dashboard" });
-    } else {
-      toast.success("Account created! You can sign in now.");
-    }
-  }
-
-  function enterAsDemo(demoRole: AppRole) {
-    const roleNames: Record<AppRole, { name: string; org: string }> = {
-      coach: { name: "Rahul Sharma", org: "National High Performance Centre" },
-      analyst: { name: "David Miller", org: "Strategic Analytics Unit" },
-      management: { name: "Vikram Mehta", org: "Cricket Operations Board" },
-      player: { name: "Surya Yadav", org: "International Squad" },
-    };
-    const info = roleNames[demoRole];
-    setDemoUser({
-      id: `demo-${demoRole}-${Date.now()}`,
-      email: `${demoRole}@crickiq.app`,
-      full_name: info.name,
-      organization: info.org,
-      role: demoRole,
-    });
-    toast.success(`Signed in as ${ROLE_LABELS[demoRole]} (${info.name})`);
-    navigate({ to: "/dashboard" });
-  }
-
-  async function google() {
-    const result = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: window.location.origin,
-    });
-    if (result.error) {
-      toast.error("Google sign-in failed");
-      return;
-    }
-    if (result.redirected) return;
-    navigate({ to: "/dashboard" });
+    if (await doSignUp({ email, password, fullName, organization })) navigate({ to: "/dashboard" });
   }
 
   return (
@@ -157,57 +82,9 @@ function AuthPage() {
       <div className="flex items-center justify-center px-5 py-12">
         <div className="w-full max-w-md">
           <h1 className="font-display text-3xl font-semibold">Welcome to CrickIQ</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Sign in, create an account, or test instantly with a demo role.
-          </p>
+          <p className="mt-2 text-sm text-muted-foreground">Sign in or create an account.</p>
 
-          {/* Quick Demo Access Bar */}
-          <div className="mt-6 rounded-lg border border-primary/30 bg-primary/5 p-4">
-            <div className="flex items-center gap-2 text-xs font-semibold text-primary">
-              <UserCheck className="size-4" /> Quick Instant Access (No signup needed)
-            </div>
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              <Button
-                size="sm"
-                variant="secondary"
-                onClick={() => enterAsDemo("coach")}
-                className="w-full justify-start text-xs"
-              >
-                🏏 Head Coach
-              </Button>
-              <Button
-                size="sm"
-                variant="secondary"
-                onClick={() => enterAsDemo("analyst")}
-                className="w-full justify-start text-xs"
-              >
-                📊 Senior Analyst
-              </Button>
-              <Button
-                size="sm"
-                variant="secondary"
-                onClick={() => enterAsDemo("management")}
-                className="w-full justify-start text-xs"
-              >
-                🏛️ Management
-              </Button>
-              <Button
-                size="sm"
-                variant="secondary"
-                onClick={() => enterAsDemo("player")}
-                className="w-full justify-start text-xs"
-              >
-                🧢 Player Profile
-              </Button>
-            </div>
-          </div>
-
-          <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground">
-            <span className="h-px flex-1 bg-border" /> or continue with credentials{" "}
-            <span className="h-px flex-1 bg-border" />
-          </div>
-
-          <Tabs defaultValue="signin" className="mt-2">
+          <Tabs defaultValue="signin" className="mt-6">
             <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger value="signin">Sign in</TabsTrigger>
               <TabsTrigger value="signup">Create account</TabsTrigger>
@@ -262,21 +139,6 @@ function AuthPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Your role</Label>
-                  <Select value={role} onValueChange={(v) => setRole(v as AppRole)}>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {(Object.keys(ROLE_LABELS) as AppRole[]).map((r) => (
-                        <SelectItem key={r} value={r}>
-                          {ROLE_LABELS[r]}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-2">
                   <Label htmlFor="email2">Email</Label>
                   <Input
                     id="email2"
@@ -292,7 +154,7 @@ function AuthPage() {
                     id="password2"
                     type="password"
                     required
-                    minLength={6}
+                    minLength={8}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                   />
@@ -304,12 +166,6 @@ function AuthPage() {
             </TabsContent>
           </Tabs>
 
-          <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground">
-            <span className="h-px flex-1 bg-border" /> or <span className="h-px flex-1 bg-border" />
-          </div>
-          <Button variant="outline" className="w-full" onClick={google}>
-            Continue with Google
-          </Button>
           <p className="mt-6 text-center text-xs text-muted-foreground">
             <Link to="/" className="underline">
               Back to overview

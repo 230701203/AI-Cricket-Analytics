@@ -1,27 +1,73 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { Plus, Trophy, Calendar, Users, ChevronRight, CheckCircle, Sparkles, ArrowRight } from "lucide-react";
+import {
+  Plus,
+  Trophy,
+  Calendar,
+  Users,
+  ChevronRight,
+  CheckCircle,
+  Sparkles,
+  ArrowRight,
+} from "lucide-react";
 import { toast } from "sonner";
 
-import { AppShell } from "@/components/layout/AppShell";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { tournamentsQuery, teamsQuery, matchesQuery, createLocalTournament, createLocalMatch, qk } from "@/lib/data";
-import { roundRobin, type Team } from "@/lib/cricket";
-import type { Tournament, Match } from "@/lib/mock-data";
+import { AppShell } from "@/views/components/layout/AppShell";
+import { Button } from "@/views/components/ui/button";
+import { Badge } from "@/views/components/ui/badge";
+import { Input } from "@/views/components/ui/input";
+import { Label } from "@/views/components/ui/label";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/views/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/views/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/views/components/ui/table";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/views/components/ui/card";
+import {
+  tournamentsQuery,
+  teamsQuery,
+  matchesQuery,
+  createLocalTournament,
+  createLocalMatch,
+  qk,
+} from "@/models/data";
+import { roundRobin, type Team } from "@/services/cricket";
+import type { Tournament, Match } from "@/models/mock-data";
 
 export const Route = createFileRoute("/_authenticated/tournaments")({
   head: () => ({
     meta: [
       { title: "Tournaments & Fixtures — CrickIQ" },
-      { name: "description", content: "Create T20 tournaments, auto-generate round-robin fixtures, and track live standings." },
+      {
+        name: "description",
+        content:
+          "Create T20 tournaments, auto-generate round-robin fixtures, and track live standings.",
+      },
     ],
   }),
   component: TournamentsPage,
@@ -38,11 +84,20 @@ function TournamentsPage() {
   const [format, setFormat] = useState("T20I Round Robin");
   const [startDate, setStartDate] = useState("2026-09-01");
   const [endDate, setEndDate] = useState("2026-09-25");
-  const [selectedTeamIds, setSelectedTeamIds] = useState<string[]>(["team-ind", "team-aus", "team-eng", "team-pak"]);
-  const [activeTournamentId, setActiveTournamentId] = useState<string | null>(tournaments[0]?.id || null);
+  const [selectedTeamIds, setSelectedTeamIds] = useState<string[]>([
+    "team-ind",
+    "team-aus",
+    "team-eng",
+    "team-pak",
+  ]);
+  const [activeTournamentId, setActiveTournamentId] = useState<string | null>(
+    tournaments[0]?.id || null,
+  );
 
   const activeTournament = tournaments.find((t) => t.id === activeTournamentId) || tournaments[0];
-  const tournamentMatches = (matches as Match[]).filter((m) => m.tournament_id === activeTournament?.id);
+  const tournamentMatches = (matches as Match[]).filter(
+    (m) => m.tournament_id === activeTournament?.id,
+  );
 
   function toggleTeam(teamId: string) {
     if (selectedTeamIds.includes(teamId)) {
@@ -159,7 +214,9 @@ function TournamentsPage() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="T20I Round Robin">T20I Round Robin (Circle Method)</SelectItem>
+                    <SelectItem value="T20I Round Robin">
+                      T20I Round Robin (Circle Method)
+                    </SelectItem>
                     <SelectItem value="T20 Tri-Series">T20 Tri-Series</SelectItem>
                     <SelectItem value="T20 World League">T20 World League</SelectItem>
                   </SelectContent>
@@ -169,7 +226,11 @@ function TournamentsPage() {
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-2">
                   <Label>Start Date</Label>
-                  <Input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+                  <Input
+                    type="date"
+                    value={startDate}
+                    onChange={(e) => setStartDate(e.target.value)}
+                  />
                 </div>
                 <div className="space-y-2">
                   <Label>End Date</Label>
@@ -212,7 +273,7 @@ function TournamentsPage() {
       {/* Tournament Selector Tabs */}
       <div className="flex flex-wrap gap-2 pb-2">
         {(tournaments as Tournament[]).map((t) => {
-          const isSelected = (activeTournament?.id === t.id);
+          const isSelected = activeTournament?.id === t.id;
           return (
             <button
               key={t.id}
@@ -241,10 +302,14 @@ function TournamentsPage() {
               <div>
                 <div className="flex items-center gap-2">
                   <h2 className="font-display text-2xl font-bold">{activeTournament.name}</h2>
-                  <Badge variant="default" className="capitalize">{activeTournament.status}</Badge>
+                  <Badge variant="default" className="capitalize">
+                    {activeTournament.status}
+                  </Badge>
                 </div>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Format: {activeTournament.format} · {activeTournament.start_date || "Current Season"} to {activeTournament.end_date || "Ongoing"}
+                  Format: {activeTournament.format} ·{" "}
+                  {activeTournament.start_date || "Current Season"} to{" "}
+                  {activeTournament.end_date || "Ongoing"}
                 </p>
               </div>
               <Button asChild size="sm">
@@ -261,9 +326,13 @@ function TournamentsPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="font-display text-lg font-semibold">Tournament Standings</h3>
-                  <p className="text-xs text-muted-foreground">Ranked by Points and Net Run Rate (NRR)</p>
+                  <p className="text-xs text-muted-foreground">
+                    Ranked by Points and Net Run Rate (NRR)
+                  </p>
                 </div>
-                <Badge variant="secondary">{activeTournament.tournament_teams?.length || 0} Teams</Badge>
+                <Badge variant="secondary">
+                  {activeTournament.tournament_teams?.length || 0} Teams
+                </Badge>
               </div>
 
               <div className="mt-4 overflow-x-auto">
@@ -286,18 +355,28 @@ function TournamentsPage() {
                         const team = (teams as Team[]).find((t) => t.id === tt.team_id) || tt.teams;
                         return (
                           <TableRow key={tt.id || index}>
-                            <TableCell className="font-mono text-xs font-semibold">{index + 1}</TableCell>
+                            <TableCell className="font-mono text-xs font-semibold">
+                              {index + 1}
+                            </TableCell>
                             <TableCell>
                               <div className="flex items-center gap-2">
                                 <span className="text-base">{team?.flag || "🏏"}</span>
                                 <span className="font-medium">{team?.name || "Team"}</span>
-                                <span className="text-xs text-muted-foreground">({team?.short_name})</span>
+                                <span className="text-xs text-muted-foreground">
+                                  ({team?.short_name})
+                                </span>
                               </div>
                             </TableCell>
                             <TableCell className="text-center">{tt.played}</TableCell>
-                            <TableCell className="text-center font-semibold text-emerald-600 dark:text-emerald-400">{tt.won}</TableCell>
-                            <TableCell className="text-center text-muted-foreground">{tt.lost}</TableCell>
-                            <TableCell className="text-center font-bold text-primary">{tt.points}</TableCell>
+                            <TableCell className="text-center font-semibold text-emerald-600 dark:text-emerald-400">
+                              {tt.won}
+                            </TableCell>
+                            <TableCell className="text-center text-muted-foreground">
+                              {tt.lost}
+                            </TableCell>
+                            <TableCell className="text-center font-bold text-primary">
+                              {tt.points}
+                            </TableCell>
                             <TableCell className="text-right font-mono text-xs">
                               {tt.nrr > 0 ? `+${tt.nrr.toFixed(3)}` : tt.nrr.toFixed(3)}
                             </TableCell>
@@ -314,20 +393,33 @@ function TournamentsPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="font-display text-lg font-semibold">Fixtures & Schedule</h3>
-                  <p className="text-xs text-muted-foreground">{tournamentMatches.length} Matches in tournament</p>
+                  <p className="text-xs text-muted-foreground">
+                    {tournamentMatches.length} Matches in tournament
+                  </p>
                 </div>
               </div>
 
               <div className="mt-4 space-y-3 max-h-[460px] overflow-y-auto pr-1">
                 {tournamentMatches.length === 0 ? (
-                  <p className="py-8 text-center text-sm text-muted-foreground">No fixtures scheduled for this tournament yet.</p>
+                  <p className="py-8 text-center text-sm text-muted-foreground">
+                    No fixtures scheduled for this tournament yet.
+                  </p>
                 ) : (
                   tournamentMatches.map((m) => (
-                    <div key={m.id} className="rounded-lg border border-border/60 p-3 hover:border-primary/50 transition-colors">
+                    <div
+                      key={m.id}
+                      className="rounded-lg border border-border/60 p-3 hover:border-primary/50 transition-colors"
+                    >
                       <div className="flex items-center justify-between text-xs text-muted-foreground">
                         <span>{new Date(m.scheduled_at).toLocaleDateString()}</span>
                         <Badge
-                          variant={m.status === "live" ? "default" : m.status === "completed" ? "secondary" : "outline"}
+                          variant={
+                            m.status === "live"
+                              ? "default"
+                              : m.status === "completed"
+                                ? "secondary"
+                                : "outline"
+                          }
                           className="capitalize text-[10px]"
                         >
                           {m.status === "live" ? "🔴 Live" : m.status}
@@ -337,7 +429,8 @@ function TournamentsPage() {
                       <div className="mt-2 flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
                           <span className="text-sm font-semibold">
-                            {m.home?.flag} {m.home?.short_name} vs {m.away?.flag} {m.away?.short_name}
+                            {m.home?.flag} {m.home?.short_name} vs {m.away?.flag}{" "}
+                            {m.away?.short_name}
                           </span>
                         </div>
                         <Link
@@ -365,7 +458,9 @@ function TournamentsPage() {
         <div className="mt-12 text-center">
           <Trophy className="mx-auto size-12 text-muted-foreground" />
           <h3 className="mt-3 font-display text-lg font-semibold">No Tournaments Found</h3>
-          <p className="mt-1 text-sm text-muted-foreground">Click "Create tournament" above to start your first competition.</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Click "Create tournament" above to start your first competition.
+          </p>
         </div>
       )}
     </AppShell>

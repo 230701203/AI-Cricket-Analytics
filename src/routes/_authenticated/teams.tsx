@@ -3,21 +3,37 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { Users, Target, Activity, Shield, Award, CheckCircle2, ChevronRight } from "lucide-react";
 
-import { AppShell } from "@/components/layout/AppShell";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { playersQuery, teamsQuery } from "@/lib/data";
-import { age, fmt, statsFor, type Player, type Team } from "@/lib/cricket";
-import { impactScore, developmentPlan } from "@/lib/engine";
+import { AppShell } from "@/views/components/layout/AppShell";
+import { Badge } from "@/views/components/ui/badge";
+import { Input } from "@/views/components/ui/input";
+import { Button } from "@/views/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/views/components/ui/dialog";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/views/components/ui/table";
+import { playersQuery, teamsQuery } from "@/models/data";
+import { age, fmt, statsFor, type Player, type Team } from "@/services/cricket";
+import { impactScore, developmentPlan } from "@/services/engine";
 
 export const Route = createFileRoute("/_authenticated/teams")({
   head: () => ({
     meta: [
       { title: "Teams & Players — CrickIQ" },
-      { name: "description", content: "Squad registry with three-year T20I batting, bowling and impact metrics." },
+      {
+        name: "description",
+        content: "Squad registry with three-year T20I batting, bowling and impact metrics.",
+      },
     ],
   }),
   component: TeamsPage,
@@ -44,16 +60,23 @@ function TeamsPage() {
 
   const detailStatsLast3y = detailPlayer ? statsFor(detailPlayer, "last_3y") : null;
   const detailStatsCareer = detailPlayer ? statsFor(detailPlayer, "career") : null;
-  const detailPlan = detailPlayer ? developmentPlan(detailPlayer, detailPlayer.player_phase_stats || []) : null;
+  const detailPlan = detailPlayer
+    ? developmentPlan(detailPlayer, detailPlayer.player_phase_stats || [])
+    : null;
 
   return (
-    <AppShell title="Teams & Players" subtitle="Real T20I records for the last three years, plus career context.">
+    <AppShell
+      title="Teams & Players"
+      subtitle="Real T20I records for the last three years, plus career context."
+    >
       {/* Team Filter Pills */}
       <div className="flex flex-wrap gap-2">
         <button
           onClick={() => setTeamId("all")}
           className={`rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors ${
-            teamId === "all" ? "bg-primary text-primary-foreground shadow-sm" : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
+            teamId === "all"
+              ? "bg-primary text-primary-foreground shadow-sm"
+              : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
           }`}
         >
           🌍 All Teams ({players.length})
@@ -63,7 +86,9 @@ function TeamsPage() {
             key={t.id}
             onClick={() => setTeamId(t.id)}
             className={`rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors ${
-              teamId === t.id ? "bg-primary text-primary-foreground shadow-sm" : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
+              teamId === t.id
+                ? "bg-primary text-primary-foreground shadow-sm"
+                : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
             }`}
           >
             {t.flag} {t.name} <span className="text-xs opacity-75">#{t.t20i_rating}</span>
@@ -96,7 +121,12 @@ function TeamsPage() {
         </div>
 
         <div className="w-full sm:w-64">
-          <Input placeholder="Search player name…" value={q} onChange={(e) => setQ(e.target.value)} className="h-8 text-xs" />
+          <Input
+            placeholder="Search player name…"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            className="h-8 text-xs"
+          />
         </div>
       </div>
 
@@ -123,7 +153,12 @@ function TeamsPage() {
               <TableRow key={p.id} className="hover:bg-secondary/30 transition-colors">
                 <TableCell>
                   <div className="font-semibold text-sm">
-                    {p.full_name} {p.is_captain ? <Badge variant="outline" className="ml-1 text-[10px]">C</Badge> : null}
+                    {p.full_name}{" "}
+                    {p.is_captain ? (
+                      <Badge variant="outline" className="ml-1 text-[10px]">
+                        C
+                      </Badge>
+                    ) : null}
                   </div>
                   <div className="text-xs text-muted-foreground">
                     {p.country} · {p.batting_style}
@@ -134,11 +169,19 @@ function TeamsPage() {
                 <TableCell className="text-right text-xs">{age(p.dob) ?? "-"}</TableCell>
                 <TableCell className="text-right text-xs">{s?.matches ?? 0}</TableCell>
                 <TableCell className="text-right font-bold text-xs">{s?.runs ?? 0}</TableCell>
-                <TableCell className="text-right text-xs font-mono">{fmt(s?.strike_rate, 1)}</TableCell>
-                <TableCell className="text-right text-xs font-mono">{fmt(s?.batting_avg, 1)}</TableCell>
-                <TableCell className="text-right font-bold text-xs text-destructive">{s?.wickets ?? 0}</TableCell>
+                <TableCell className="text-right text-xs font-mono">
+                  {fmt(s?.strike_rate, 1)}
+                </TableCell>
+                <TableCell className="text-right text-xs font-mono">
+                  {fmt(s?.batting_avg, 1)}
+                </TableCell>
+                <TableCell className="text-right font-bold text-xs text-destructive">
+                  {s?.wickets ?? 0}
+                </TableCell>
                 <TableCell className="text-right text-xs font-mono">{fmt(s?.economy)}</TableCell>
-                <TableCell className="text-right font-bold text-primary text-xs">★ {imp.total.toFixed(1)}</TableCell>
+                <TableCell className="text-right font-bold text-primary text-xs">
+                  ★ {imp.total.toFixed(1)}
+                </TableCell>
                 <TableCell className="text-right">
                   <Button size="xs" variant="ghost" onClick={() => setDetailPlayer(p)}>
                     View <ChevronRight className="size-3 ml-0.5" />
@@ -159,7 +202,9 @@ function TeamsPage() {
                 <DialogTitle className="flex items-center gap-2 text-xl font-bold">
                   <span>{detailPlayer.full_name}</span>
                   {detailPlayer.is_captain && <Badge variant="outline">Captain</Badge>}
-                  <Badge variant="secondary" className="capitalize">{detailPlayer.role}</Badge>
+                  <Badge variant="secondary" className="capitalize">
+                    {detailPlayer.role}
+                  </Badge>
                 </DialogTitle>
                 <DialogDescription>
                   {detailPlayer.country} · {detailPlayer.batting_style}
@@ -177,18 +222,57 @@ function TeamsPage() {
                   <div className="grid grid-cols-2 gap-4 text-xs">
                     <div className="rounded-lg bg-secondary/50 p-3 space-y-1">
                       <span className="font-semibold text-primary">Last 3 Years (T20I)</span>
-                      <p className="text-muted-foreground">Matches: <strong className="text-foreground">{detailStatsLast3y?.matches || 0}</strong></p>
-                      <p className="text-muted-foreground">Runs: <strong className="text-foreground">{detailStatsLast3y?.runs || 0}</strong> (SR {fmt(detailStatsLast3y?.strike_rate, 1)})</p>
-                      <p className="text-muted-foreground">Wickets: <strong className="text-foreground">{detailStatsLast3y?.wickets || 0}</strong> (Econ {fmt(detailStatsLast3y?.economy)})</p>
-                      <p className="text-muted-foreground">50s / 100s: <strong className="text-foreground">{detailStatsLast3y?.fifties || 0} / {detailStatsLast3y?.hundreds || 0}</strong></p>
+                      <p className="text-muted-foreground">
+                        Matches:{" "}
+                        <strong className="text-foreground">
+                          {detailStatsLast3y?.matches || 0}
+                        </strong>
+                      </p>
+                      <p className="text-muted-foreground">
+                        Runs:{" "}
+                        <strong className="text-foreground">{detailStatsLast3y?.runs || 0}</strong>{" "}
+                        (SR {fmt(detailStatsLast3y?.strike_rate, 1)})
+                      </p>
+                      <p className="text-muted-foreground">
+                        Wickets:{" "}
+                        <strong className="text-foreground">
+                          {detailStatsLast3y?.wickets || 0}
+                        </strong>{" "}
+                        (Econ {fmt(detailStatsLast3y?.economy)})
+                      </p>
+                      <p className="text-muted-foreground">
+                        50s / 100s:{" "}
+                        <strong className="text-foreground">
+                          {detailStatsLast3y?.fifties || 0} / {detailStatsLast3y?.hundreds || 0}
+                        </strong>
+                      </p>
                     </div>
 
                     <div className="rounded-lg bg-secondary/50 p-3 space-y-1">
                       <span className="font-semibold text-muted-foreground">Career Estimate</span>
-                      <p className="text-muted-foreground">Matches: <strong className="text-foreground">{detailStatsCareer?.matches || 0}</strong></p>
-                      <p className="text-muted-foreground">Runs: <strong className="text-foreground">{detailStatsCareer?.runs || 0}</strong> (Avg {fmt(detailStatsCareer?.batting_avg, 1)})</p>
-                      <p className="text-muted-foreground">Wickets: <strong className="text-foreground">{detailStatsCareer?.wickets || 0}</strong></p>
-                      <p className="text-muted-foreground">Best Bowling: <strong className="text-foreground">{detailStatsCareer?.best_bowling || "-"}</strong></p>
+                      <p className="text-muted-foreground">
+                        Matches:{" "}
+                        <strong className="text-foreground">
+                          {detailStatsCareer?.matches || 0}
+                        </strong>
+                      </p>
+                      <p className="text-muted-foreground">
+                        Runs:{" "}
+                        <strong className="text-foreground">{detailStatsCareer?.runs || 0}</strong>{" "}
+                        (Avg {fmt(detailStatsCareer?.batting_avg, 1)})
+                      </p>
+                      <p className="text-muted-foreground">
+                        Wickets:{" "}
+                        <strong className="text-foreground">
+                          {detailStatsCareer?.wickets || 0}
+                        </strong>
+                      </p>
+                      <p className="text-muted-foreground">
+                        Best Bowling:{" "}
+                        <strong className="text-foreground">
+                          {detailStatsCareer?.best_bowling || "-"}
+                        </strong>
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -197,7 +281,9 @@ function TeamsPage() {
                 {detailPlan && (
                   <div className="grid gap-3 sm:grid-cols-2 text-xs">
                     <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3 space-y-1">
-                      <span className="font-bold text-emerald-600 dark:text-emerald-400">Key Strengths</span>
+                      <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                        Key Strengths
+                      </span>
                       <ul className="space-y-1 mt-1 text-foreground">
                         {detailPlan.strengths.slice(0, 2).map((st, idx) => (
                           <li key={idx} className="flex items-start gap-1.5">
@@ -208,7 +294,9 @@ function TeamsPage() {
                     </div>
 
                     <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 space-y-1">
-                      <span className="font-bold text-amber-600 dark:text-amber-400">Target Drills</span>
+                      <span className="font-bold text-amber-600 dark:text-amber-400">
+                        Target Drills
+                      </span>
                       <p className="text-muted-foreground leading-relaxed mt-1">
                         {detailPlan.drills[0] || "Match-intensity net session"}
                       </p>

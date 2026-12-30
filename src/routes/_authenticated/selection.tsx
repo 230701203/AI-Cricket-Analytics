@@ -20,26 +20,26 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-import { AppShell } from "@/components/layout/AppShell";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { AppShell } from "@/views/components/layout/AppShell";
+import { Button } from "@/views/components/ui/button";
+import { Badge } from "@/views/components/ui/badge";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { Slider } from "@/components/ui/slider";
-import { Switch } from "@/components/ui/switch";
-import { Label } from "@/components/ui/label";
-import { teamsQuery, playersQuery, venuesQuery } from "@/lib/data";
+} from "@/views/components/ui/select";
+import { Slider } from "@/views/components/ui/slider";
+import { Switch } from "@/views/components/ui/switch";
+import { Label } from "@/views/components/ui/label";
+import { teamsQuery, playersQuery, venuesQuery } from "@/models/data";
 import {
   recommendXI,
   type XIRecommendation,
   type PitchInput,
   type CricketFormat,
-} from "@/lib/engine";
+} from "@/services/engine";
 import {
   type Player,
   type Team,
@@ -47,8 +47,8 @@ import {
   fmt,
   getTeamRank,
   getTeamRankNumber,
-} from "@/lib/cricket";
-import type { Venue } from "@/lib/mock-data";
+} from "@/services/cricket";
+import type { Venue } from "@/models/mock-data";
 
 export const Route = createFileRoute("/_authenticated/selection")({
   head: () => ({
@@ -188,7 +188,9 @@ function SelectionPage() {
       setBounce(80);
       setWeather("Overcast");
       setDewExpected(false);
-      toast.info("🟢 Applied Green Seam Preset: Batters and bowlers adapted for 140kph+ pace & bounce.");
+      toast.info(
+        "🟢 Applied Green Seam Preset: Batters and bowlers adapted for 140kph+ pace & bounce.",
+      );
     } else if (preset === "spin") {
       setGrassCover(15);
       setMoisture(25);
@@ -197,7 +199,9 @@ function SelectionPage() {
       setBounce(35);
       setWeather("Hot & dry");
       setDewExpected(false);
-      toast.info("🟡 Applied Turning Deck Preset: Batters and spinners adapted to dominate turning tracks.");
+      toast.info(
+        "🟡 Applied Turning Deck Preset: Batters and spinners adapted to dominate turning tracks.",
+      );
     } else if (preset === "flat") {
       setGrassCover(20);
       setMoisture(30);
@@ -437,13 +441,23 @@ function SelectionPage() {
             </Badge>
           </div>
           <div className="flex items-center gap-4 text-muted-foreground font-mono text-[11px]">
-            <span className="text-emerald-600 dark:text-emerald-400">⚡ {selectedVenue.pace_factor}x Pace</span>
-            <span className="text-amber-600 dark:text-amber-400">🌀 {selectedVenue.spin_factor}x Spin</span>
+            <span className="text-emerald-600 dark:text-emerald-400">
+              ⚡ {selectedVenue.pace_factor}x Pace
+            </span>
+            <span className="text-amber-600 dark:text-amber-400">
+              🌀 {selectedVenue.spin_factor}x Spin
+            </span>
             <span>📊 {selectedVenue.avg_first_innings} Par</span>
             {selectedVenue.boundary_dimensions && (
-              <span>📏 {selectedVenue.boundary_dimensions.straight}m / {selectedVenue.boundary_dimensions.square}m</span>
+              <span>
+                📏 {selectedVenue.boundary_dimensions.straight}m /{" "}
+                {selectedVenue.boundary_dimensions.square}m
+              </span>
             )}
-            <span>🪙 {selectedVenue.toss_preference || "Bowl First"} ({selectedVenue.chase_win_pct || 52}% chase)</span>
+            <span>
+              🪙 {selectedVenue.toss_preference || "Bowl First"} (
+              {selectedVenue.chase_win_pct || 52}% chase)
+            </span>
           </div>
         </div>
       )}
@@ -504,7 +518,12 @@ function SelectionPage() {
                 <span>Surface Cracks (Spin)</span>
                 <span className="font-mono font-semibold">{cracks}%</span>
               </div>
-              <Slider value={[cracks]} onValueChange={([v]) => setCracks(v ?? 25)} max={100} step={5} />
+              <Slider
+                value={[cracks]}
+                onValueChange={([v]) => setCracks(v ?? 25)}
+                max={100}
+                step={5}
+              />
             </div>
 
             <div className="space-y-1.5">
@@ -512,7 +531,12 @@ function SelectionPage() {
                 <span>Bounce Index</span>
                 <span className="font-mono font-semibold">{bounce}%</span>
               </div>
-              <Slider value={[bounce]} onValueChange={([v]) => setBounce(v ?? 60)} max={100} step={5} />
+              <Slider
+                value={[bounce]}
+                onValueChange={([v]) => setBounce(v ?? 60)}
+                max={100}
+                step={5}
+              />
             </div>
 
             <div className="flex items-center justify-between pt-2 border-t border-border/50">
@@ -603,9 +627,13 @@ function SelectionPage() {
               <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border/40">
                 <div className="flex items-center gap-2">
                   <h4 className="font-display text-sm font-bold flex items-center gap-1.5 text-foreground">
-                    <Target className="size-4 text-primary" /> Starting Lineup & Tactical Selection Notes
+                    <Target className="size-4 text-primary" /> Starting Lineup & Tactical Selection
+                    Notes
                   </h4>
-                  <Badge variant="outline" className="text-[10px] text-primary border-primary/30 font-mono">
+                  <Badge
+                    variant="outline"
+                    className="text-[10px] text-primary border-primary/30 font-mono"
+                  >
                     11 / 11 Selected
                   </Badge>
                 </div>
@@ -663,7 +691,10 @@ function SelectionPage() {
                                   {item.archetypeBadge}
                                 </span>
                               )}
-                              <Badge variant="secondary" className="text-[10px] capitalize font-medium">
+                              <Badge
+                                variant="secondary"
+                                className="text-[10px] capitalize font-medium"
+                              >
                                 {item.slot}
                               </Badge>
                               <span className="text-[11px] text-muted-foreground hidden sm:inline">
@@ -731,7 +762,9 @@ function SelectionPage() {
                                 <div className="flex items-center justify-between text-[11px] font-semibold text-muted-foreground">
                                   <span className="flex items-center gap-1">
                                     <Swords className="size-3 text-destructive" />
-                                    <span>Past Record vs {selectedOpponent?.name || "Opponent"}</span>
+                                    <span>
+                                      Past Record vs {selectedOpponent?.name || "Opponent"}
+                                    </span>
                                   </span>
                                   <span className="font-mono text-[10px] text-foreground">
                                     {h2h.opponentStats.matches} Matches
@@ -900,7 +933,9 @@ function SelectionPage() {
                         <div className="flex items-center justify-between gap-1">
                           <p className="font-semibold truncate">{b.player.full_name}</p>
                           {b.archetypeBadge && (
-                            <span className="text-[10px] opacity-80 shrink-0 font-medium">{b.archetypeBadge}</span>
+                            <span className="text-[10px] opacity-80 shrink-0 font-medium">
+                              {b.archetypeBadge}
+                            </span>
                           )}
                         </div>
                         <p className="text-[11px] text-muted-foreground mt-1 line-clamp-2 italic">
@@ -909,9 +944,7 @@ function SelectionPage() {
                       </div>
                       <div className="flex justify-between items-center text-muted-foreground mt-2 pt-1.5 border-t border-border/40 text-[11px]">
                         <span className="capitalize">{b.player.role}</span>
-                        <span className="font-bold text-foreground">
-                          ★ {b.impact.toFixed(1)}
-                        </span>
+                        <span className="font-bold text-foreground">★ {b.impact.toFixed(1)}</span>
                       </div>
                     </div>
                   ))}

@@ -21,23 +21,33 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-import { AppShell } from "@/components/layout/AppShell";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Slider } from "@/components/ui/slider";
-import { Switch } from "@/components/ui/switch";
-import { Label } from "@/components/ui/label";
-import { Progress } from "@/components/ui/progress";
-import { venuesQuery, pitchReportsQuery, saveLocalPitchReport, qk } from "@/lib/data";
-import { readPitch, type PitchInput, type PitchVerdict } from "@/lib/engine";
-import type { Venue, PitchReport } from "@/lib/mock-data";
+import { AppShell } from "@/views/components/layout/AppShell";
+import { Button } from "@/views/components/ui/button";
+import { Badge } from "@/views/components/ui/badge";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/views/components/ui/select";
+import { Slider } from "@/views/components/ui/slider";
+import { Switch } from "@/views/components/ui/switch";
+import { Label } from "@/views/components/ui/label";
+import { Progress } from "@/views/components/ui/progress";
+import { venuesQuery, pitchReportsQuery, saveLocalPitchReport, qk } from "@/models/data";
+import { readPitch, type PitchInput, type PitchVerdict } from "@/services/engine";
+import type { Venue, PitchReport } from "@/models/mock-data";
 
 export const Route = createFileRoute("/_authenticated/pitch")({
   head: () => ({
     meta: [
       { title: "AI Pitch & Stadium Intelligence — CrickIQ" },
-      { name: "description", content: "Physics-based pitch condition reading, real-time stadium analytics, toss strategy, and phase-by-phase par score forecasting across 22 world-class international venues." },
+      {
+        name: "description",
+        content:
+          "Physics-based pitch condition reading, real-time stadium analytics, toss strategy, and phase-by-phase par score forecasting across 22 world-class international venues.",
+      },
     ],
   }),
   component: PitchAnalysisPage,
@@ -72,7 +82,9 @@ function PitchAnalysisPage() {
   const [cracks, setCracks] = useState(currentVenue?.default_pitch?.cracks ?? 10);
   const [bounce, setBounce] = useState(currentVenue?.default_pitch?.bounce ?? 90);
   const [weather, setWeather] = useState(currentVenue?.default_pitch?.weather ?? "Clear");
-  const [dewExpected, setDewExpected] = useState(currentVenue?.default_pitch?.dew_expected ?? false);
+  const [dewExpected, setDewExpected] = useState(
+    currentVenue?.default_pitch?.dew_expected ?? false,
+  );
 
   const filteredVenues = useMemo(() => {
     if (selectedCountry === "ALL") return venues as Venue[];
@@ -147,7 +159,8 @@ function PitchAnalysisPage() {
       <div className="panel p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/50 pb-2">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            <MapPin className="size-3.5 text-primary" /> Stadium Presets ({filteredVenues.length} of {venues.length} World-Class Venues)
+            <MapPin className="size-3.5 text-primary" /> Stadium Presets ({filteredVenues.length} of{" "}
+            {venues.length} World-Class Venues)
           </div>
           {/* Country Filter Pills */}
           <div className="flex flex-wrap items-center gap-1">
@@ -184,7 +197,8 @@ function PitchAnalysisPage() {
                 <div>
                   <div className="font-medium text-foreground truncate max-w-[170px]">{v.name}</div>
                   <div className="text-[10px] text-muted-foreground">
-                    {v.city} · <span className="text-primary font-mono">{v.avg_first_innings} par</span>
+                    {v.city} ·{" "}
+                    <span className="text-primary font-mono">{v.avg_first_innings} par</span>
                   </div>
                 </div>
                 {v.pitch_type && (
@@ -211,19 +225,27 @@ function PitchAnalysisPage() {
         <div className="panel p-4 mt-4 bg-card/60 border border-border/80">
           <div className="grid grid-cols-2 md:grid-cols-6 gap-4 text-xs">
             <div>
-              <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider block">🏟️ Stadium</span>
+              <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider block">
+                🏟️ Stadium
+              </span>
               <p className="font-semibold text-foreground text-sm truncate">{currentVenue.name}</p>
-              <p className="text-[11px] text-muted-foreground">{currentVenue.city}, {currentVenue.country}</p>
+              <p className="text-[11px] text-muted-foreground">
+                {currentVenue.city}, {currentVenue.country}
+              </p>
             </div>
             <div>
-              <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider block">👥 Seating Capacity</span>
+              <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider block">
+                👥 Seating Capacity
+              </span>
               <p className="font-mono font-bold text-foreground text-sm">
                 {currentVenue.capacity ? currentVenue.capacity.toLocaleString() : "35,000"}
               </p>
               <p className="text-[11px] text-muted-foreground">Colosseum Scale</p>
             </div>
             <div>
-              <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider block">📏 Boundaries</span>
+              <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider block">
+                📏 Boundaries
+              </span>
               <p className="font-mono font-bold text-foreground text-sm">
                 {currentVenue.boundary_dimensions
                   ? `${currentVenue.boundary_dimensions.straight}m / ${currentVenue.boundary_dimensions.square}m`
@@ -232,24 +254,43 @@ function PitchAnalysisPage() {
               <p className="text-[11px] text-muted-foreground">Straight / Square</p>
             </div>
             <div>
-              <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider block">⚡ Bias Index</span>
+              <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider block">
+                ⚡ Bias Index
+              </span>
               <p className="font-mono font-bold text-sm">
-                <span className="text-emerald-600 dark:text-emerald-400">{currentVenue.pace_factor}x Pace</span> ·{" "}
-                <span className="text-amber-600 dark:text-amber-400">{currentVenue.spin_factor}x Spin</span>
+                <span className="text-emerald-600 dark:text-emerald-400">
+                  {currentVenue.pace_factor}x Pace
+                </span>{" "}
+                ·{" "}
+                <span className="text-amber-600 dark:text-amber-400">
+                  {currentVenue.spin_factor}x Spin
+                </span>
               </p>
-              <p className="text-[11px] text-muted-foreground">{currentVenue.pitch_type || "Standard"}</p>
-            </div>
-            <div>
-              <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider block">🪙 Historical Toss</span>
-              <p className="font-semibold text-foreground text-sm">{currentVenue.toss_preference || "Bowl First"}</p>
               <p className="text-[11px] text-muted-foreground">
-                <span className="font-mono font-bold text-primary">{currentVenue.chase_win_pct || 52}%</span> Chase Win Rate
+                {currentVenue.pitch_type || "Standard"}
               </p>
             </div>
             <div>
-              <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider block">📊 Historical Par</span>
+              <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider block">
+                🪙 Historical Toss
+              </span>
+              <p className="font-semibold text-foreground text-sm">
+                {currentVenue.toss_preference || "Bowl First"}
+              </p>
+              <p className="text-[11px] text-muted-foreground">
+                <span className="font-mono font-bold text-primary">
+                  {currentVenue.chase_win_pct || 52}%
+                </span>{" "}
+                Chase Win Rate
+              </p>
+            </div>
+            <div>
+              <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider block">
+                📊 Historical Par
+              </span>
               <p className="font-mono font-extrabold text-foreground text-sm">
-                {currentVenue.avg_first_innings} <span className="text-[10px] text-muted-foreground font-normal">runs</span>
+                {currentVenue.avg_first_innings}{" "}
+                <span className="text-[10px] text-muted-foreground font-normal">runs</span>
               </p>
               <p className="text-[11px] text-muted-foreground">T20 1st Innings Baseline</p>
             </div>
@@ -270,7 +311,9 @@ function PitchAnalysisPage() {
             <h3 className="font-display text-base font-semibold flex items-center gap-2">
               <Sliders className="size-4 text-primary" /> Surface Physical Parameters
             </h3>
-            <Badge variant="secondary" className="font-mono text-xs">{weather}</Badge>
+            <Badge variant="secondary" className="font-mono text-xs">
+              {weather}
+            </Badge>
           </div>
 
           <div className="space-y-4 text-xs">
@@ -279,7 +322,12 @@ function PitchAnalysisPage() {
                 <span className="font-medium">🌿 Grass Cover (Seam movement)</span>
                 <span className="font-mono font-bold text-primary">{grassCover}%</span>
               </div>
-              <Slider value={[grassCover]} onValueChange={([v]) => setGrassCover(v)} max={100} step={5} />
+              <Slider
+                value={[grassCover]}
+                onValueChange={([v]) => setGrassCover(v ?? 0)}
+                max={100}
+                step={5}
+              />
             </div>
 
             <div className="space-y-2">
@@ -287,7 +335,12 @@ function PitchAnalysisPage() {
                 <span className="font-medium">💧 Moisture Level (Early swing & bite)</span>
                 <span className="font-mono font-bold text-primary">{moisture}%</span>
               </div>
-              <Slider value={[moisture]} onValueChange={([v]) => setMoisture(v)} max={100} step={5} />
+              <Slider
+                value={[moisture]}
+                onValueChange={([v]) => setMoisture(v ?? 0)}
+                max={100}
+                step={5}
+              />
             </div>
 
             <div className="space-y-2">
@@ -295,7 +348,12 @@ function PitchAnalysisPage() {
                 <span className="font-medium">🪨 Pitch Hardness (Carry & pace)</span>
                 <span className="font-mono font-bold text-primary">{hardness}%</span>
               </div>
-              <Slider value={[hardness]} onValueChange={([v]) => setHardness(v)} max={100} step={5} />
+              <Slider
+                value={[hardness]}
+                onValueChange={([v]) => setHardness(v ?? 0)}
+                max={100}
+                step={5}
+              />
             </div>
 
             <div className="space-y-2">
@@ -303,7 +361,12 @@ function PitchAnalysisPage() {
                 <span className="font-medium">⚡ Surface Cracks (Turn & grip)</span>
                 <span className="font-mono font-bold text-primary">{cracks}%</span>
               </div>
-              <Slider value={[cracks]} onValueChange={([v]) => setCracks(v)} max={100} step={5} />
+              <Slider
+                value={[cracks]}
+                onValueChange={([v]) => setCracks(v ?? 0)}
+                max={100}
+                step={5}
+              />
             </div>
 
             <div className="space-y-2">
@@ -311,7 +374,12 @@ function PitchAnalysisPage() {
                 <span className="font-medium">⬆️ Bounce Index (True / Uneven)</span>
                 <span className="font-mono font-bold text-primary">{bounce}%</span>
               </div>
-              <Slider value={[bounce]} onValueChange={([v]) => setBounce(v)} max={100} step={5} />
+              <Slider
+                value={[bounce]}
+                onValueChange={([v]) => setBounce(v ?? 0)}
+                max={100}
+                step={5}
+              />
             </div>
 
             <div className="space-y-2 pt-2 border-t border-border/50">
@@ -334,7 +402,9 @@ function PitchAnalysisPage() {
                 <Label htmlFor="dew-p" className="text-xs font-medium cursor-pointer">
                   Evening Dew Factor Expected
                 </Label>
-                <p className="text-[10px] text-muted-foreground">Wet outfield hampers second-innings grip & control</p>
+                <p className="text-[10px] text-muted-foreground">
+                  Wet outfield hampers second-innings grip & control
+                </p>
               </div>
               <Switch id="dew-p" checked={dewExpected} onCheckedChange={setDewExpected} />
             </div>
@@ -356,10 +426,14 @@ function PitchAnalysisPage() {
               <div className="text-right">
                 <span className="text-xs text-muted-foreground">Projected 1st Innings Par</span>
                 <p className="font-display text-3xl font-extrabold text-primary">
-                  {verdict.projectedFirstInnings} <span className="text-sm font-normal text-muted-foreground">runs</span>
+                  {verdict.projectedFirstInnings}{" "}
+                  <span className="text-sm font-normal text-muted-foreground">runs</span>
                 </p>
                 <span className="text-[11px] text-muted-foreground block">
-                  2nd Innings Target Trend: <span className="font-mono font-semibold text-foreground">{verdict.projectedSecondInnings} runs</span>
+                  2nd Innings Target Trend:{" "}
+                  <span className="font-mono font-semibold text-foreground">
+                    {verdict.projectedSecondInnings} runs
+                  </span>
                 </span>
               </div>
             </div>
@@ -367,8 +441,12 @@ function PitchAnalysisPage() {
             {/* Pace vs Spin Gauge */}
             <div className="space-y-2">
               <div className="flex justify-between text-xs font-semibold">
-                <span className="text-emerald-600 dark:text-emerald-400">⚡ Pace / Seam: {verdict.paceBias}%</span>
-                <span className="text-amber-600 dark:text-amber-400">🌀 Spin / Turn: {verdict.spinBias}%</span>
+                <span className="text-emerald-600 dark:text-emerald-400">
+                  ⚡ Pace / Seam: {verdict.paceBias}%
+                </span>
+                <span className="text-amber-600 dark:text-amber-400">
+                  🌀 Spin / Turn: {verdict.spinBias}%
+                </span>
               </div>
               <Progress value={verdict.paceBias} className="h-3" />
             </div>
@@ -381,25 +459,37 @@ function PitchAnalysisPage() {
                 </span>
                 <div className="grid grid-cols-3 gap-3 text-center">
                   <div className="rounded-lg border border-border/50 bg-secondary/30 p-2.5">
-                    <span className="text-[10px] uppercase font-semibold text-muted-foreground block">Powerplay (1-6)</span>
+                    <span className="text-[10px] uppercase font-semibold text-muted-foreground block">
+                      Powerplay (1-6)
+                    </span>
                     <p className="font-mono text-base font-bold text-foreground mt-0.5">
                       {verdict.phases.powerplayRuns[0]} - {verdict.phases.powerplayRuns[1]}
                     </p>
-                    <span className="text-[10px] text-muted-foreground">Exp. Wkts: {verdict.phases.powerplayWickets}</span>
+                    <span className="text-[10px] text-muted-foreground">
+                      Exp. Wkts: {verdict.phases.powerplayWickets}
+                    </span>
                   </div>
                   <div className="rounded-lg border border-border/50 bg-secondary/30 p-2.5">
-                    <span className="text-[10px] uppercase font-semibold text-muted-foreground block">Middle (7-15)</span>
+                    <span className="text-[10px] uppercase font-semibold text-muted-foreground block">
+                      Middle (7-15)
+                    </span>
                     <p className="font-mono text-base font-bold text-foreground mt-0.5">
                       {verdict.phases.middleRuns[0]} - {verdict.phases.middleRuns[1]}
                     </p>
-                    <span className="text-[10px] text-muted-foreground">Exp. Wkts: {verdict.phases.middleWickets}</span>
+                    <span className="text-[10px] text-muted-foreground">
+                      Exp. Wkts: {verdict.phases.middleWickets}
+                    </span>
                   </div>
                   <div className="rounded-lg border border-border/50 bg-secondary/30 p-2.5">
-                    <span className="text-[10px] uppercase font-semibold text-muted-foreground block">Death (16-20)</span>
+                    <span className="text-[10px] uppercase font-semibold text-muted-foreground block">
+                      Death (16-20)
+                    </span>
                     <p className="font-mono text-base font-bold text-foreground mt-0.5">
                       {verdict.phases.deathRuns[0]} - {verdict.phases.deathRuns[1]}
                     </p>
-                    <span className="text-[10px] text-muted-foreground">Exp. Wkts: {verdict.phases.deathWickets}</span>
+                    <span className="text-[10px] text-muted-foreground">
+                      Exp. Wkts: {verdict.phases.deathWickets}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -419,7 +509,9 @@ function PitchAnalysisPage() {
             {(verdict.recommendedBowlerArchetypes || verdict.recommendedBatterArchetypes) && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
                 <div className="rounded-lg border border-border/60 bg-card p-3 space-y-1.5">
-                  <span className="font-semibold text-muted-foreground block text-[11px]">🎯 Prized Bowler Archetypes</span>
+                  <span className="font-semibold text-muted-foreground block text-[11px]">
+                    🎯 Prized Bowler Archetypes
+                  </span>
                   <div className="flex flex-wrap gap-1">
                     {verdict.recommendedBowlerArchetypes?.map((a, i) => (
                       <Badge key={i} variant="outline" className="text-[10px] font-normal py-0">
@@ -429,7 +521,9 @@ function PitchAnalysisPage() {
                   </div>
                 </div>
                 <div className="rounded-lg border border-border/60 bg-card p-3 space-y-1.5">
-                  <span className="font-semibold text-muted-foreground block text-[11px]">🏏 Prized Batter Archetypes</span>
+                  <span className="font-semibold text-muted-foreground block text-[11px]">
+                    🏏 Prized Batter Archetypes
+                  </span>
                   <div className="flex flex-wrap gap-1">
                     {verdict.recommendedBatterArchetypes?.map((a, i) => (
                       <Badge key={i} variant="outline" className="text-[10px] font-normal py-0">
@@ -448,7 +542,10 @@ function PitchAnalysisPage() {
               </h4>
               <div className="space-y-2">
                 {verdict.bullets.map((b, i) => (
-                  <div key={i} className="flex items-start gap-2.5 rounded-lg border border-border/60 p-3 text-xs">
+                  <div
+                    key={i}
+                    className="flex items-start gap-2.5 rounded-lg border border-border/60 p-3 text-xs"
+                  >
                     <CheckCircle2 className="size-4 shrink-0 text-primary mt-0.5" />
                     <span className="text-foreground leading-relaxed">{b}</span>
                   </div>
@@ -460,13 +557,20 @@ function PitchAnalysisPage() {
           {/* Saved Reports History */}
           {savedReports.length > 0 && (
             <div className="panel p-5">
-              <h4 className="font-display text-base font-semibold mb-3">Recent Saved Pitch Reports</h4>
+              <h4 className="font-display text-base font-semibold mb-3">
+                Recent Saved Pitch Reports
+              </h4>
               <div className="space-y-2">
                 {savedReports.slice(0, 3).map((r) => (
-                  <div key={r.id} className="rounded-lg border border-border/50 p-3 text-xs flex justify-between items-center">
+                  <div
+                    key={r.id}
+                    className="rounded-lg border border-border/50 p-3 text-xs flex justify-between items-center"
+                  >
                     <div>
                       <p className="font-semibold">{r.venue_name}</p>
-                      <p className="text-muted-foreground">{r.ai_verdict?.headline || "Surface analysis"}</p>
+                      <p className="text-muted-foreground">
+                        {r.ai_verdict?.headline || "Surface analysis"}
+                      </p>
                     </div>
                     <span className="font-mono text-primary font-bold">
                       {r.ai_verdict?.projectedFirstInnings || 170} par

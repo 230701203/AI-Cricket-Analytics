@@ -14,8 +14,8 @@ import {
 import heroImage from "../assets/hero-stadium.jpg";
 import analysisRoom from "../assets/analysis-room.jpg";
 import pitchCloseup from "../assets/pitch-closeup.jpg";
-import { Button } from "../components/ui/button";
-import { TimeClock } from "../components/layout/TimeClock";
+import { Button } from "@/views/components/ui/button";
+import { TimeClock } from "@/views/components/layout/TimeClock";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -115,7 +115,7 @@ function Landing() {
           <div className="flex items-center gap-2.5">
             <TimeClock />
             <Button asChild variant="outline" size="sm">
-              <Link to="/auth">Sign In / Demo</Link>
+              <Link to="/auth">Sign In</Link>
             </Button>
             <Button asChild size="sm">
               <Link to="/dashboard">Open Dashboard</Link>
@@ -148,7 +148,7 @@ function Landing() {
               <Link to="/dashboard">Enter Platform</Link>
             </Button>
             <Button asChild size="lg" variant="outline">
-              <Link to="/auth">Choose Role (Demo)</Link>
+              <Link to="/auth">Create Account</Link>
             </Button>
           </div>
           <dl className="mt-14 grid max-w-3xl grid-cols-2 gap-6 sm:grid-cols-4">
@@ -205,9 +205,10 @@ function Landing() {
             </h2>
             <p className="mt-4 text-muted-foreground">
               Every player in CrickIQ is a current international from India, Australia, England,
-              South Africa, Pakistan, New Zealand, West Indies or Sri Lanka, with their last-three-year
-              T20I batting and bowling record plus a career record. Franchise (IPL) data is deliberately
-              excluded so selection logic stays true to international conditions.
+              South Africa, Pakistan, New Zealand, West Indies or Sri Lanka, with their
+              last-three-year T20I batting and bowling record plus a career record. Franchise (IPL)
+              data is deliberately excluded so selection logic stays true to international
+              conditions.
             </p>
             <ul className="mt-6 space-y-3 text-sm">
               {[

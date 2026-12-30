@@ -19,10 +19,10 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-import { AppShell } from "@/components/layout/AppShell";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
+import { AppShell } from "@/views/components/layout/AppShell";
+import { Button } from "@/views/components/ui/button";
+import { Badge } from "@/views/components/ui/badge";
+import { Input } from "@/views/components/ui/input";
 import {
   Dialog,
   DialogContent,
@@ -30,18 +30,18 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
+} from "@/views/components/ui/dialog";
+import { Label } from "@/views/components/ui/label";
+import { Switch } from "@/views/components/ui/switch";
 
-import { playersQuery, teamsQuery, venuesQuery, matchesQuery } from "@/lib/data";
-import type { Player, Team } from "@/lib/cricket";
-import type { Venue, Match } from "@/lib/mock-data";
+import { playersQuery, teamsQuery, venuesQuery, matchesQuery } from "@/models/data";
+import type { Player, Team } from "@/services/cricket";
+import type { Venue, Match } from "@/models/mock-data";
 import {
   generateComprehensiveAnswer,
   queryGeminiAPI,
   type AssistantResponse,
-} from "@/lib/assistant-engine";
+} from "@/services/assistant-engine";
 import {
   CountdownTimerWidget,
   StopwatchWidget,
@@ -49,7 +49,7 @@ import {
   WorldClocksWidget,
   MatchCountdownWidget,
   playChimeSound,
-} from "@/components/cricket/ChatTimeWidgets";
+} from "@/views/components/cricket/ChatTimeWidgets";
 
 export const Route = createFileRoute("/_authenticated/assistant")({
   head: () => ({
@@ -119,7 +119,11 @@ function AssistantPage() {
   useEffect(() => {
     const updateTime = () => {
       setCurrentTimeStr(
-        new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+        new Date().toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        }),
       );
     };
     updateTime();
@@ -132,7 +136,9 @@ function AssistantPage() {
       try {
         const saved = localStorage.getItem("crickiq_ai_messages");
         if (saved) return JSON.parse(saved);
-      } catch {}
+      } catch {
+        // Ignore unavailable browser storage or audio.
+      }
     }
     return [
       {
@@ -192,7 +198,7 @@ function AssistantPage() {
             players as Player[],
             teams as Team[],
             venues as Venue[],
-            matches as Match[]
+            matches as Match[],
           );
 
           if (localAnswer.widget) {
@@ -214,22 +220,24 @@ function AssistantPage() {
             players as Player[],
             teams as Team[],
             venues as Venue[],
-            matches as Match[]
+            matches as Match[],
           );
         }
       } else {
         // Built-in Real-Time CrickIQ Engine
         setStatusMessage(
-          text.toLowerCase().includes("timer") || text.toLowerCase().includes("clock") || text.toLowerCase().includes("time")
+          text.toLowerCase().includes("timer") ||
+            text.toLowerCase().includes("clock") ||
+            text.toLowerCase().includes("time")
             ? "Configuring real-time timekeeper..."
-            : "Processing queries against 3-year T20I dataset..."
+            : "Processing queries against 3-year T20I dataset...",
         );
         finalResponse = generateComprehensiveAnswer(
           text,
           players as Player[],
           teams as Team[],
           venues as Venue[],
-          matches as Match[]
+          matches as Match[],
         );
       }
 
@@ -244,9 +252,7 @@ function AssistantPage() {
         const streamedSlice = fullText.slice(0, currentLength);
 
         setMessages((prev) =>
-          prev.map((m) =>
-            m.id === aiMsgId ? { ...m, text: streamedSlice } : m
-          )
+          prev.map((m) => (m.id === aiMsgId ? { ...m, text: streamedSlice } : m)),
         );
 
         if (currentLength >= totalChars) {
@@ -257,9 +263,7 @@ function AssistantPage() {
           // Attach widget after streaming
           if (finalResponse.widget) {
             setMessages((prev) =>
-              prev.map((m) =>
-                m.id === aiMsgId ? { ...m, widget: finalResponse.widget } : m
-              )
+              prev.map((m) => (m.id === aiMsgId ? { ...m, widget: finalResponse.widget } : m)),
             );
           }
         }
@@ -276,8 +280,8 @@ function AssistantPage() {
                 ...m,
                 text: `⚠️ **Processing Error**: ${errorMsg}. Please try asking again.`,
               }
-            : m
-        )
+            : m,
+        ),
       );
     }
   }
@@ -315,7 +319,12 @@ function AssistantPage() {
               <span>{currentTimeStr}</span>
             </div>
           )}
-          <Button variant="outline" size="sm" onClick={() => setSettingsOpen(true)} className="gap-1.5 text-xs">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setSettingsOpen(true)}
+            className="gap-1.5 text-xs"
+          >
             <Settings className="size-3.5" /> Model Setup
           </Button>
           <Button variant="outline" size="sm" onClick={handleClear} className="text-xs">
@@ -335,7 +344,9 @@ function AssistantPage() {
                 <span className="relative inline-flex size-2 rounded-full bg-primary"></span>
               </span>
               <span className="font-medium text-foreground">
-                {useCloudLLM && geminiApiKey ? "Gemini 1.5 Cloud Active" : "CrickIQ Real-Time Engine Active"}
+                {useCloudLLM && geminiApiKey
+                  ? "Gemini 1.5 Cloud Active"
+                  : "CrickIQ Real-Time Engine Active"}
               </span>
             </div>
 
@@ -348,7 +359,8 @@ function AssistantPage() {
                 className="hover:text-primary transition-colors flex items-center gap-1"
                 title="Test notification sound"
               >
-                <Volume2 className="size-3.5" /> <span className="hidden sm:inline">Test Sound</span>
+                <Volume2 className="size-3.5" />{" "}
+                <span className="hidden sm:inline">Test Sound</span>
               </button>
             </div>
           </div>
@@ -374,29 +386,26 @@ function AssistantPage() {
                   }`}
                 >
                   <div className="whitespace-pre-wrap leading-relaxed text-xs sm:text-sm">
-                    {m.text || (isGenerating && m.sender === "assistant" ? "Analyzing data..." : "")}
+                    {m.text ||
+                      (isGenerating && m.sender === "assistant" ? "Analyzing data..." : "")}
                   </div>
 
                   {/* Render Interactive Widgets */}
                   {m.widget?.type === "timer" && (
                     <CountdownTimerWidget
                       initialSeconds={m.widget.initialSeconds || 300}
-                      label={m.widget.label}
+                      label={m.widget.label ?? "Timer"}
                       autoStart={true}
                     />
                   )}
 
                   {m.widget?.type === "stopwatch" && (
-                    <StopwatchWidget label={m.widget.label} />
+                    <StopwatchWidget label={m.widget.label ?? "Stopwatch"} />
                   )}
 
-                  {m.widget?.type === "icc_clock" && (
-                    <IccOverClockWidget />
-                  )}
+                  {m.widget?.type === "icc_clock" && <IccOverClockWidget />}
 
-                  {m.widget?.type === "world_clocks" && (
-                    <WorldClocksWidget />
-                  )}
+                  {m.widget?.type === "world_clocks" && <WorldClocksWidget />}
 
                   {m.widget?.type === "match_countdown" && m.widget.match && (
                     <MatchCountdownWidget match={m.widget.match} />
@@ -486,13 +495,27 @@ function AssistantPage() {
               <Sparkles className="size-3.5" /> What can you say?
             </span>
             <ul className="space-y-1 text-muted-foreground leading-relaxed list-disc list-inside">
-              <li><strong>Timers:</strong> <em>"Set a timer for 10 minutes"</em></li>
-              <li><strong>Stopwatch:</strong> <em>"Start stopwatch"</em></li>
-              <li><strong>ICC Rules:</strong> <em>"Start ICC 60s over clock"</em></li>
-              <li><strong>Live Times:</strong> <em>"What time is it in Sydney?"</em></li>
-              <li><strong>Player Stats:</strong> <em>"Tell me about Virat Kohli"</em></li>
-              <li><strong>Compare:</strong> <em>"Compare Rohit and Babar"</em></li>
-              <li><strong>Strategy:</strong> <em>"Recommend Playing XI for India"</em></li>
+              <li>
+                <strong>Timers:</strong> <em>"Set a timer for 10 minutes"</em>
+              </li>
+              <li>
+                <strong>Stopwatch:</strong> <em>"Start stopwatch"</em>
+              </li>
+              <li>
+                <strong>ICC Rules:</strong> <em>"Start ICC 60s over clock"</em>
+              </li>
+              <li>
+                <strong>Live Times:</strong> <em>"What time is it in Sydney?"</em>
+              </li>
+              <li>
+                <strong>Player Stats:</strong> <em>"Tell me about Virat Kohli"</em>
+              </li>
+              <li>
+                <strong>Compare:</strong> <em>"Compare Rohit and Babar"</em>
+              </li>
+              <li>
+                <strong>Strategy:</strong> <em>"Recommend Playing XI for India"</em>
+              </li>
             </ul>
           </div>
         </div>
@@ -506,7 +529,8 @@ function AssistantPage() {
               <Key className="size-4 text-primary" /> AI Assistant Configuration
             </DialogTitle>
             <DialogDescription>
-              Choose between the instant built-in CrickIQ offline engine or your own Google Gemini API key.
+              Choose between the instant built-in CrickIQ offline engine or your own Google Gemini
+              API key.
             </DialogDescription>
           </DialogHeader>
 
@@ -552,7 +576,9 @@ function AssistantPage() {
             {!useCloudLLM && (
               <div className="rounded-lg border border-primary/20 bg-primary/5 p-3 text-xs text-muted-foreground">
                 <div className="font-semibold text-primary mb-1">CrickIQ Native Engine Active</div>
-                Full access to 200 international players across 8 teams, matches, venues, timers, stopwatches, and tournament algorithms with zero latency and no external API required.
+                Full access to 200 international players across 8 teams, matches, venues, timers,
+                stopwatches, and tournament algorithms with zero latency and no external API
+                required.
               </div>
             )}
           </div>
