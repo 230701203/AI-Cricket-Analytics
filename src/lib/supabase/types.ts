@@ -140,6 +140,7 @@ export type Database = {
           ball_number: number;
           batter_id: string | null;
           bowler_id: string | null;
+          byes: number;
           commentary: string | null;
           created_at: string;
           dismissed_player_id: string | null;
@@ -149,16 +150,21 @@ export type Database = {
           id: string;
           innings_id: string;
           is_wicket: boolean;
+          legbyes: number;
+          noballs: number;
           non_striker_id: string | null;
           over_number: number;
+          penalty: number;
           runs_off_bat: number;
           wicket_type: string | null;
+          wides: number;
         };
         ComputedFields: never;
         Insert: {
           ball_number: number;
           batter_id?: string | null;
           bowler_id?: string | null;
+          byes?: number;
           commentary?: string | null;
           created_at?: string;
           dismissed_player_id?: string | null;
@@ -168,15 +174,20 @@ export type Database = {
           id?: string;
           innings_id: string;
           is_wicket?: boolean;
+          legbyes?: number;
+          noballs?: number;
           non_striker_id?: string | null;
           over_number: number;
+          penalty?: number;
           runs_off_bat?: number;
           wicket_type?: string | null;
+          wides?: number;
         };
         Update: {
           ball_number?: number;
           batter_id?: string | null;
           bowler_id?: string | null;
+          byes?: number;
           commentary?: string | null;
           created_at?: string;
           dismissed_player_id?: string | null;
@@ -186,10 +197,14 @@ export type Database = {
           id?: string;
           innings_id?: string;
           is_wicket?: boolean;
+          legbyes?: number;
+          noballs?: number;
           non_striker_id?: string | null;
           over_number?: number;
+          penalty?: number;
           runs_off_bat?: number;
           wicket_type?: string | null;
+          wides?: number;
         };
         Relationships: [
           {
@@ -272,8 +287,20 @@ export type Database = {
           {
             foreignKeyName: "innings_batting_team_id_fkey";
             columns: ["batting_team_id"];
+            referencedRelation: "team_stats";
+            referencedColumns: ["team_id"];
+          },
+          {
+            foreignKeyName: "innings_batting_team_id_fkey";
+            columns: ["batting_team_id"];
             referencedRelation: "teams";
             referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "innings_bowling_team_id_fkey";
+            columns: ["bowling_team_id"];
+            referencedRelation: "team_stats";
+            referencedColumns: ["team_id"];
           },
           {
             foreignKeyName: "innings_bowling_team_id_fkey";
@@ -333,6 +360,12 @@ export type Database = {
             columns: ["player_id"];
             referencedRelation: "players";
             referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "match_squads_team_id_fkey";
+            columns: ["team_id"];
+            referencedRelation: "team_stats";
+            referencedColumns: ["team_id"];
           },
           {
             foreignKeyName: "match_squads_team_id_fkey";
@@ -443,14 +476,32 @@ export type Database = {
           {
             foreignKeyName: "matches_away_team_id_fkey";
             columns: ["away_team_id"];
+            referencedRelation: "team_stats";
+            referencedColumns: ["team_id"];
+          },
+          {
+            foreignKeyName: "matches_away_team_id_fkey";
+            columns: ["away_team_id"];
             referencedRelation: "teams";
             referencedColumns: ["id"];
           },
           {
             foreignKeyName: "matches_home_team_id_fkey";
             columns: ["home_team_id"];
+            referencedRelation: "team_stats";
+            referencedColumns: ["team_id"];
+          },
+          {
+            foreignKeyName: "matches_home_team_id_fkey";
+            columns: ["home_team_id"];
             referencedRelation: "teams";
             referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "matches_toss_winner_id_fkey";
+            columns: ["toss_winner_id"];
+            referencedRelation: "team_stats";
+            referencedColumns: ["team_id"];
           },
           {
             foreignKeyName: "matches_toss_winner_id_fkey";
@@ -469,6 +520,12 @@ export type Database = {
             columns: ["venue_id"];
             referencedRelation: "venues";
             referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "matches_winner_team_id_fkey";
+            columns: ["winner_team_id"];
+            referencedRelation: "team_stats";
+            referencedColumns: ["team_id"];
           },
           {
             foreignKeyName: "matches_winner_team_id_fkey";
@@ -557,9 +614,11 @@ export type Database = {
         Row: {
           balls_bowled: number;
           balls_faced: number;
+          batted: boolean;
           catches: number;
           fours: number;
           id: string;
+          innings_number: number;
           match_id: string;
           player_id: string;
           runs: number;
@@ -572,9 +631,11 @@ export type Database = {
         Insert: {
           balls_bowled?: number;
           balls_faced?: number;
+          batted?: boolean;
           catches?: number;
           fours?: number;
           id?: string;
+          innings_number?: number;
           match_id: string;
           player_id: string;
           runs?: number;
@@ -586,9 +647,11 @@ export type Database = {
         Update: {
           balls_bowled?: number;
           balls_faced?: number;
+          batted?: boolean;
           catches?: number;
           fours?: number;
           id?: string;
+          innings_number?: number;
           match_id?: string;
           player_id?: string;
           runs?: number;
@@ -606,127 +669,6 @@ export type Database = {
           },
           {
             foreignKeyName: "player_match_stats_player_id_fkey";
-            columns: ["player_id"];
-            referencedRelation: "players";
-            referencedColumns: ["id"];
-          },
-        ];
-      };
-      player_phase_stats: {
-        Row: {
-          balls: number;
-          dismissals: number;
-          format: Database["public"]["Enums"]["cricket_format"];
-          id: string;
-          phase: string;
-          player_id: string;
-          runs: number;
-          strike_rate: number | null;
-          vs_type: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          balls?: number;
-          dismissals?: number;
-          format?: Database["public"]["Enums"]["cricket_format"];
-          id?: string;
-          phase: string;
-          player_id: string;
-          runs?: number;
-          strike_rate?: number | null;
-          vs_type: string;
-        };
-        Update: {
-          balls?: number;
-          dismissals?: number;
-          format?: Database["public"]["Enums"]["cricket_format"];
-          id?: string;
-          phase?: string;
-          player_id?: string;
-          runs?: number;
-          strike_rate?: number | null;
-          vs_type?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: "player_phase_stats_player_id_fkey";
-            columns: ["player_id"];
-            referencedRelation: "players";
-            referencedColumns: ["id"];
-          },
-        ];
-      };
-      player_stats: {
-        Row: {
-          balls_bowled: number;
-          balls_faced: number;
-          batting_avg: number | null;
-          best_bowling: string;
-          bowling_avg: number | null;
-          catches: number;
-          economy: number | null;
-          fifties: number;
-          format: Database["public"]["Enums"]["cricket_format"];
-          high_score: number;
-          hundreds: number;
-          id: string;
-          innings: number;
-          matches: number;
-          player_id: string;
-          runs: number;
-          runs_conceded: number;
-          span: Database["public"]["Enums"]["stat_span"];
-          strike_rate: number | null;
-          wickets: number;
-        };
-        ComputedFields: never;
-        Insert: {
-          balls_bowled?: number;
-          balls_faced?: number;
-          batting_avg?: number | null;
-          best_bowling?: string;
-          bowling_avg?: number | null;
-          catches?: number;
-          economy?: number | null;
-          fifties?: number;
-          format?: Database["public"]["Enums"]["cricket_format"];
-          high_score?: number;
-          hundreds?: number;
-          id?: string;
-          innings?: number;
-          matches?: number;
-          player_id: string;
-          runs?: number;
-          runs_conceded?: number;
-          span?: Database["public"]["Enums"]["stat_span"];
-          strike_rate?: number | null;
-          wickets?: number;
-        };
-        Update: {
-          balls_bowled?: number;
-          balls_faced?: number;
-          batting_avg?: number | null;
-          best_bowling?: string;
-          bowling_avg?: number | null;
-          catches?: number;
-          economy?: number | null;
-          fifties?: number;
-          format?: Database["public"]["Enums"]["cricket_format"];
-          high_score?: number;
-          hundreds?: number;
-          id?: string;
-          innings?: number;
-          matches?: number;
-          player_id?: string;
-          runs?: number;
-          runs_conceded?: number;
-          span?: Database["public"]["Enums"]["stat_span"];
-          strike_rate?: number | null;
-          wickets?: number;
-        };
-        Relationships: [
-          {
-            foreignKeyName: "player_stats_player_id_fkey";
             columns: ["player_id"];
             referencedRelation: "players";
             referencedColumns: ["id"];
@@ -778,6 +720,12 @@ export type Database = {
           team_id?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: "players_team_id_fkey";
+            columns: ["team_id"];
+            referencedRelation: "team_stats";
+            referencedColumns: ["team_id"];
+          },
           {
             foreignKeyName: "players_team_id_fkey";
             columns: ["team_id"];
@@ -963,6 +911,12 @@ export type Database = {
           {
             foreignKeyName: "tournament_teams_team_id_fkey";
             columns: ["team_id"];
+            referencedRelation: "team_stats";
+            referencedColumns: ["team_id"];
+          },
+          {
+            foreignKeyName: "tournament_teams_team_id_fkey";
+            columns: ["team_id"];
             referencedRelation: "teams";
             referencedColumns: ["id"];
           },
@@ -1098,7 +1052,96 @@ export type Database = {
       };
     };
     Views: {
-      [_ in never]: never;
+      player_phase_stats: {
+        Row: {
+          balls: number | null;
+          dismissals: number | null;
+          format: Database["public"]["Enums"]["cricket_format"] | null;
+          id: string | null;
+          phase: string | null;
+          player_id: string | null;
+          runs: number | null;
+          strike_rate: number | null;
+          vs_type: string | null;
+        };
+        ComputedFields: never;
+        Relationships: [
+          {
+            foreignKeyName: "balls_batter_id_fkey";
+            columns: ["player_id"];
+            referencedRelation: "players";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      player_stats: {
+        Row: {
+          balls_bowled: number | null;
+          balls_faced: number | null;
+          batting_avg: number | null;
+          best_bowling: string | null;
+          bowling_avg: number | null;
+          catches: number | null;
+          economy: number | null;
+          fifties: number | null;
+          format: Database["public"]["Enums"]["cricket_format"] | null;
+          high_score: number | null;
+          hundreds: number | null;
+          id: string | null;
+          innings: number | null;
+          matches: number | null;
+          player_id: string | null;
+          runs: number | null;
+          runs_conceded: number | null;
+          span: Database["public"]["Enums"]["stat_span"] | null;
+          strike_rate: number | null;
+          wickets: number | null;
+        };
+        ComputedFields: never;
+        Relationships: [
+          {
+            foreignKeyName: "player_match_stats_player_id_fkey";
+            columns: ["id"];
+            referencedRelation: "players";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "player_match_stats_player_id_fkey";
+            columns: ["player_id"];
+            referencedRelation: "players";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      team_stats: {
+        Row: {
+          format: Database["public"]["Enums"]["cricket_format"] | null;
+          lost: number | null;
+          no_winner: number | null;
+          played: number | null;
+          team_id: string | null;
+          won: number | null;
+        };
+        ComputedFields: never;
+        Relationships: [];
+      };
+      venue_stats: {
+        Row: {
+          avg_first_innings: number | null;
+          format: Database["public"]["Enums"]["cricket_format"] | null;
+          matches: number | null;
+          venue_id: string | null;
+        };
+        ComputedFields: never;
+        Relationships: [
+          {
+            foreignKeyName: "matches_venue_id_fkey";
+            columns: ["venue_id"];
+            referencedRelation: "venues";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Functions: {
       admin_set_role: {

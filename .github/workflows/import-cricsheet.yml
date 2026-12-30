@@ -1,0 +1,26 @@
+name: Import Cricsheet matches
+# Run by hand from the Actions tab. Needs a repository secret called DATABASE_URL.
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Count matches without writing to the database
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency: import-cricsheet
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run import:cricsheet -- ${{ inputs.dry_run && '--dry-run' || '' }}
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
