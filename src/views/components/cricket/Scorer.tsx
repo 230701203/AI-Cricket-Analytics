@@ -10,6 +10,7 @@ import {
   ballsQuery,
   deleteBall,
   matchPlayersQuery,
+  matchSquadsQuery,
   setInningsComplete,
   updateMatch,
   type InningsRow,
@@ -40,6 +41,7 @@ export function Scorer({ match, innings }: { match: MatchDetail; innings: Inning
   const queryClient = useQueryClient();
   const balls = useQuery(ballsQuery(innings.id));
   const players = useQuery(matchPlayersQuery([match.home_team_id, match.away_team_id]));
+  const squads = useQuery(matchSquadsQuery(match.id));
   const [picked, setPicked] = useState({ striker: "", nonStriker: "", bowler: "" });
   const [extra, setExtra] = useState<ExtraKind>("none");
   const [wicket, setWicket] = useState("");
@@ -63,8 +65,16 @@ export function Scorer({ match, innings }: { match: MatchDetail; innings: Inning
   const live = totals(log);
   const finished = inningsOver({ ...innings, ...live }, match.overs, chase);
 
-  const batting = (players.data ?? []).filter((p) => p.team_id === innings.batting_team_id);
-  const bowling = (players.data ?? []).filter((p) => p.team_id === innings.bowling_team_id);
+  const side = (teamId: string) => {
+    const xi = new Set(
+      (squads.data ?? []).filter((s) => s.team_id === teamId).map((s) => s.player_id),
+    );
+    return (players.data ?? []).filter(
+      (p) => p.team_id === teamId && (xi.size === 0 || xi.has(p.id)),
+    );
+  };
+  const batting = side(innings.batting_team_id);
+  const bowling = side(innings.bowling_team_id);
   const dismissed = new Set(log.map((b) => b.dismissed_player_id));
   const options = (list: typeof batting, prompt: string) => [
     { value: "", label: prompt },

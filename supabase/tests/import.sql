@@ -36,3 +36,5 @@ select pg_temp.check('a signed-in user cannot recompute profiles',
   not has_function_privilege('authenticated', 'public.refresh_player_profiles()', 'execute'));
 select pg_temp.check('leaderboard lists tracked teams only',
   (select count(*) > 0 and bool_and(team_name = 'India') from public.player_leaderboard));
+select pg_temp.check('recent form covers imported matches per format',
+  (select count(*) > 0 and bool_and(matches between 1 and 10) from public.player_form));

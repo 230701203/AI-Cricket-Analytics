@@ -47,7 +47,7 @@ Supabase secrets and never committed.
 - [x] 4. Teams and players
 - [ ] 5. Dashboard and analytics (built on real data; awaiting a signed-in check)
 - [ ] 6. Matches, tournaments, scoring (built; awaiting a signed-in check)
-- [ ] 7. Squad and Playing XI
+- [ ] 7. Squad and Playing XI (built; awaiting a signed-in check)
 - [ ] 8. Pitch, opponent and prediction with Gemini
 - [ ] 9. Player development and training
 - [ ] 10. Coach assistant and match summaries

@@ -1077,6 +1077,21 @@ export type Database = {
           },
         ];
       };
+      player_form: {
+        Row: {
+          balls_bowled: number | null;
+          balls_faced: number | null;
+          format: Database["public"]["Enums"]["cricket_format"] | null;
+          innings: number | null;
+          last_played: string | null;
+          matches: number | null;
+          player_id: string | null;
+          runs: number | null;
+          runs_conceded: number | null;
+          wickets: number | null;
+        };
+        Relationships: [];
+      };
       player_leaderboard: {
         Row: {
           full_name: string | null;

@@ -89,6 +89,21 @@ export function matchPlayersQuery(teamIds: string[]) {
   });
 }
 
+/** Saved Playing XIs of a match; a team without one can use its whole squad. */
+export function matchSquadsQuery(matchId: string) {
+  return queryOptions({
+    queryKey: ["matches", "squads", matchId],
+    queryFn: async () =>
+      unwrap(
+        await supabase
+          .from("match_squads")
+          .select("team_id, player_id")
+          .eq("match_id", matchId)
+          .eq("in_playing_xi", true),
+      )!,
+  });
+}
+
 export function playerNamesQuery(ids: string[]) {
   return queryOptions({
     queryKey: ["matches", "names", ids],
