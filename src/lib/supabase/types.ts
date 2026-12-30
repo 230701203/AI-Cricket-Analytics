@@ -1077,6 +1077,49 @@ export type Database = {
           },
         ];
       };
+      player_leaderboard: {
+        Row: {
+          full_name: string | null;
+          role: Database["public"]["Enums"]["player_role"] | null;
+          team_id: string | null;
+          team_name: string | null;
+          balls_bowled: number | null;
+          balls_faced: number | null;
+          batting_avg: number | null;
+          best_bowling: string | null;
+          bowling_avg: number | null;
+          catches: number | null;
+          economy: number | null;
+          fifties: number | null;
+          format: Database["public"]["Enums"]["cricket_format"] | null;
+          high_score: number | null;
+          hundreds: number | null;
+          id: string | null;
+          innings: number | null;
+          matches: number | null;
+          player_id: string | null;
+          runs: number | null;
+          runs_conceded: number | null;
+          span: Database["public"]["Enums"]["stat_span"] | null;
+          strike_rate: number | null;
+          wickets: number | null;
+        };
+        ComputedFields: never;
+        Relationships: [
+          {
+            foreignKeyName: "player_match_stats_player_id_fkey";
+            columns: ["id"];
+            referencedRelation: "players";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "player_match_stats_player_id_fkey";
+            columns: ["player_id"];
+            referencedRelation: "players";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       player_stats: {
         Row: {
           balls_bowled: number | null;

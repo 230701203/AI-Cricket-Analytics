@@ -42,10 +42,10 @@ Supabase secrets and never committed.
 ## Roadmap
 
 - [x] 1. Cleanup and MVC foundation
-- [ ] 2. Supabase schema, login, roles, security rules (security rules checked on a real project; sign-in still to be tried)
+- [x] 2. Supabase schema, login, roles, security rules
 - [x] 3. Cricsheet import and statistics
-- [ ] 4. Teams and players (built on real data; awaiting a signed-in check)
-- [ ] 5. Dashboard and analytics
+- [x] 4. Teams and players
+- [ ] 5. Dashboard and analytics (built on real data; awaiting a signed-in check)
 - [ ] 6. Matches, tournaments, scoring
 - [ ] 7. Squad and Playing XI
 - [ ] 8. Pitch, opponent and prediction with Gemini
