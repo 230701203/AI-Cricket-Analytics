@@ -39,6 +39,7 @@ const NAV = [
   { to: "/development", label: "Player development", icon: LineChart },
   { to: "/analytics", label: "Analytics", icon: BarChart3 },
   { to: "/reports", label: "Reports", icon: Gauge },
+  { to: "/account", label: "Account", icon: Shield },
 ] as const;
 
 export function AppShell({

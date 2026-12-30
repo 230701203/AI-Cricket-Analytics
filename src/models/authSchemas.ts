@@ -14,3 +14,12 @@ export const signUpSchema = z.object({
 
 export type SignInInput = z.infer<typeof signInSchema>;
 export type SignUpInput = z.infer<typeof signUpSchema>;
+
+export const newPasswordSchema = z.string().min(8, "Use at least 8 characters for the password");
+
+export const profileSchema = z.object({
+  fullName: z.string().trim().min(2, "Enter your full name").max(80),
+  organization: z.string().trim().max(120),
+});
+
+export type ProfileInput = z.infer<typeof profileSchema>;

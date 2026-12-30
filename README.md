@@ -9,7 +9,7 @@ Cricket analytics and team management app: React, TypeScript, Tailwind, Supabase
 
 ```bash
 npm install
-cp .env.example .env   # add your Supabase URL and publishable key
+cp .env.example .env   # see docs/SETUP.md
 npm run dev
 ```
 
@@ -31,7 +31,8 @@ npm run build
 | `src/views` | Reusable components and layout |
 | `src/routes` | Pages (TanStack Router file routes). Page logic moves into controllers as each module is rebuilt |
 | `src/lib` | Supabase client and utilities |
-| `supabase/migrations` | Database schema |
+| `supabase/migrations` | Database schema and security rules |
+| `supabase/tests` | Database security tests (`npm run test:db`) |
 
 ## Secrets
 
@@ -41,7 +42,7 @@ Supabase secrets and never committed.
 ## Roadmap
 
 - [x] 1. Cleanup and MVC foundation
-- [ ] 2. Supabase schema, login, roles, security rules
+- [ ] 2. Supabase schema, login, roles, security rules (built; awaiting a test against a real project)
 - [ ] 3. Cricsheet import and statistics
 - [ ] 4. Teams and players
 - [ ] 5. Dashboard and analytics

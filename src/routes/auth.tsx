@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Sparkles } from "lucide-react";
 
+import { usePasswordReset } from "@/controllers/useAccount";
 import { useAuthActions } from "@/controllers/useAuthActions";
 import { redirectIfSignedIn } from "@/controllers/guards";
 import { Button } from "@/views/components/ui/button";
@@ -34,6 +35,7 @@ export const Route = createFileRoute("/auth")({
 function AuthPage() {
   const navigate = useNavigate();
   const { loading, signIn: doSignIn, signUp: doSignUp } = useAuthActions();
+  const reset = usePasswordReset();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
@@ -114,6 +116,15 @@ function AuthPage() {
                 </div>
                 <Button type="submit" className="w-full" disabled={loading}>
                   {loading ? "Signing in…" : "Sign in"}
+                </Button>
+                <Button
+                  type="button"
+                  variant="link"
+                  className="w-full"
+                  disabled={reset.isPending}
+                  onClick={() => reset.mutate(email)}
+                >
+                  Forgot password?
                 </Button>
               </form>
             </TabsContent>

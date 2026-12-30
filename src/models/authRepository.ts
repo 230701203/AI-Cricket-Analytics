@@ -1,5 +1,5 @@
 import { supabase } from "@/lib/supabase/client";
-import type { SignInInput, SignUpInput } from "./authSchemas";
+import type { ProfileInput, SignInInput, SignUpInput } from "./authSchemas";
 
 export async function signInWithPassword({ email, password }: SignInInput) {
   const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -29,4 +29,27 @@ export async function signOutUser() {
 export async function getSessionUser() {
   const { data } = await supabase.auth.getSession();
   return data.session?.user ?? null;
+}
+
+export async function sendPasswordReset(email: string) {
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${window.location.origin}/account`,
+  });
+  if (error) throw error;
+}
+
+export async function updatePassword(password: string) {
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) throw error;
+}
+
+export async function updateProfile(userId: string, { fullName, organization }: ProfileInput) {
+  // .select() makes a write that matched no row show up as an error.
+  const { error } = await supabase
+    .from("profiles")
+    .update({ full_name: fullName, organization })
+    .eq("id", userId)
+    .select("id")
+    .single();
+  if (error) throw error;
 }
