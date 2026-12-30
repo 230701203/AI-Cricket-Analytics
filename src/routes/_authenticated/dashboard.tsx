@@ -3,12 +3,12 @@ import { useQuery } from "@tanstack/react-query";
 import { Activity, BarChart3, LineChart, Swords, Target, Users } from "lucide-react";
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
 
-import { AppShell } from "@/components/layout/AppShell";
-import { StatCard } from "@/components/cricket/StatCard";
-import { Button } from "@/components/ui/button";
-import { playersQuery, profileQuery, teamsQuery } from "@/lib/data";
-import { impactScore } from "@/lib/engine";
-import type { Player } from "@/lib/cricket";
+import { AppShell } from "@/views/components/layout/AppShell";
+import { StatCard } from "@/views/components/cricket/StatCard";
+import { Button } from "@/views/components/ui/button";
+import { playersQuery, profileQuery, teamsQuery } from "@/models/data";
+import { impactScore } from "@/services/engine";
+import type { Player } from "@/services/cricket";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({

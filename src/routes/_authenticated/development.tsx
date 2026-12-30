@@ -1,24 +1,51 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState, useMemo } from "react";
-import { LineChart, Sparkles, Target, Zap, Shield, CheckCircle2, AlertTriangle, Dumbbell, Award, Flame } from "lucide-react";
+import {
+  LineChart,
+  Sparkles,
+  Target,
+  Zap,
+  Shield,
+  CheckCircle2,
+  AlertTriangle,
+  Dumbbell,
+  Award,
+  Flame,
+} from "lucide-react";
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
 
-import { AppShell } from "@/components/layout/AppShell";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { playersQuery, teamsQuery } from "@/lib/data";
-import { developmentPlan, impactScore, type DevelopmentInsight } from "@/lib/engine";
-import { statsFor, age, fmt, type Player, type Team } from "@/lib/cricket";
+import { AppShell } from "@/views/components/layout/AppShell";
+import { Button } from "@/views/components/ui/button";
+import { Badge } from "@/views/components/ui/badge";
+import { Input } from "@/views/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/views/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/views/components/ui/table";
+import { playersQuery, teamsQuery } from "@/models/data";
+import { developmentPlan, impactScore, type DevelopmentInsight } from "@/services/engine";
+import { statsFor, age, fmt, type Player, type Team } from "@/services/cricket";
 
 export const Route = createFileRoute("/_authenticated/development")({
   head: () => ({
     meta: [
       { title: "Player Development & Drills — CrickIQ" },
-      { name: "description", content: "Weakness detection from phase splits and AI-generated tailored training drills." },
+      {
+        name: "description",
+        content: "Weakness detection from phase splits and AI-generated tailored training drills.",
+      },
     ],
   }),
   component: PlayerDevelopmentPage,
@@ -34,8 +61,8 @@ function PlayerDevelopmentPage() {
 
   const selectedPlayer = (players as Player[]).find((p) => p.id === selectedPlayerId) || players[0];
   const playerTeam = (teams as Team[]).find((t) => t.id === selectedPlayer?.team_id);
-  const s = statsFor(selectedPlayer);
-  const imp = impactScore(selectedPlayer);
+  const s = selectedPlayer ? statsFor(selectedPlayer) : undefined;
+  const imp = selectedPlayer ? impactScore(selectedPlayer) : null;
 
   const insight: DevelopmentInsight = useMemo(() => {
     if (!selectedPlayer) {
@@ -109,7 +136,9 @@ function PlayerDevelopmentPage() {
                   <div className="flex items-center gap-2">
                     <h2 className="font-display text-2xl font-bold">{selectedPlayer.full_name}</h2>
                     {selectedPlayer.is_captain && <Badge variant="outline">Captain</Badge>}
-                    <Badge variant="secondary" className="capitalize">{selectedPlayer.role}</Badge>
+                    <Badge variant="secondary" className="capitalize">
+                      {selectedPlayer.role}
+                    </Badge>
                   </div>
                   <p className="text-xs text-muted-foreground mt-1">
                     {selectedPlayer.country} · {selectedPlayer.batting_style}
@@ -123,19 +152,25 @@ function PlayerDevelopmentPage() {
                 <div className="text-center">
                   <span className="text-xs text-muted-foreground">Impact Rating</span>
                   <p className="font-display text-2xl font-bold text-primary">
-                    ★ {imp.total.toFixed(1)}
+                    ★ {imp?.total.toFixed(1) ?? "-"}
                   </p>
                 </div>
                 <div className="text-center">
                   <span className="text-xs text-muted-foreground">T20I Runs / SR</span>
                   <p className="font-display text-2xl font-bold">
-                    {s?.runs || 0} <span className="text-xs font-normal text-muted-foreground">({fmt(s?.strike_rate, 1)})</span>
+                    {s?.runs || 0}{" "}
+                    <span className="text-xs font-normal text-muted-foreground">
+                      ({fmt(s?.strike_rate, 1)})
+                    </span>
                   </p>
                 </div>
                 <div className="text-center">
                   <span className="text-xs text-muted-foreground">Wickets / Econ</span>
                   <p className="font-display text-2xl font-bold">
-                    {s?.wickets || 0} <span className="text-xs font-normal text-muted-foreground">({fmt(s?.economy)})</span>
+                    {s?.wickets || 0}{" "}
+                    <span className="text-xs font-normal text-muted-foreground">
+                      ({fmt(s?.economy)})
+                    </span>
                   </p>
                 </div>
               </div>
@@ -148,9 +183,24 @@ function PlayerDevelopmentPage() {
                 <div className="h-56">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={insight.radar} layout="vertical">
-                      <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" horizontal={false} />
-                      <XAxis type="number" domain={[0, 100]} stroke="var(--muted-foreground)" fontSize={11} />
-                      <YAxis dataKey="metric" type="category" stroke="var(--muted-foreground)" fontSize={11} width={80} />
+                      <CartesianGrid
+                        strokeDasharray="3 3"
+                        stroke="var(--border)"
+                        horizontal={false}
+                      />
+                      <XAxis
+                        type="number"
+                        domain={[0, 100]}
+                        stroke="var(--muted-foreground)"
+                        fontSize={11}
+                      />
+                      <YAxis
+                        dataKey="metric"
+                        type="category"
+                        stroke="var(--muted-foreground)"
+                        fontSize={11}
+                        width={80}
+                      />
                       <Tooltip
                         contentStyle={{
                           background: "var(--popover)",
@@ -211,16 +261,19 @@ function PlayerDevelopmentPage() {
 
             <div className="grid gap-4 md:grid-cols-2">
               {insight.drills.map((drill, idx) => (
-                <div key={idx} className="rounded-xl border border-primary/30 bg-primary/5 p-4 space-y-2">
+                <div
+                  key={idx}
+                  className="rounded-xl border border-primary/30 bg-primary/5 p-4 space-y-2"
+                >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold uppercase tracking-wider text-primary">
                       Drill Module #{idx + 1}
                     </span>
-                    <Badge variant="outline" className="text-[10px]">High Intensity</Badge>
+                    <Badge variant="outline" className="text-[10px]">
+                      High Intensity
+                    </Badge>
                   </div>
-                  <p className="text-sm font-medium text-foreground leading-relaxed">
-                    {drill}
-                  </p>
+                  <p className="text-sm font-medium text-foreground leading-relaxed">{drill}</p>
                 </div>
               ))}
             </div>
@@ -229,7 +282,9 @@ function PlayerDevelopmentPage() {
           {/* Phase-by-Phase Splits Table */}
           {selectedPlayer.player_phase_stats && selectedPlayer.player_phase_stats.length > 0 && (
             <div className="panel p-6">
-              <h3 className="font-display text-lg font-bold mb-4">Phase-by-Phase Performance Splits</h3>
+              <h3 className="font-display text-lg font-bold mb-4">
+                Phase-by-Phase Performance Splits
+              </h3>
               <div className="overflow-x-auto">
                 <Table>
                   <TableHeader>
@@ -248,11 +303,15 @@ function PlayerDevelopmentPage() {
                         <TableCell className="font-semibold capitalize">{stat.phase}</TableCell>
                         <TableCell className="capitalize">{stat.vs_type}</TableCell>
                         <TableCell className="text-right font-medium">{stat.runs}</TableCell>
-                        <TableCell className="text-right text-muted-foreground">{stat.balls}</TableCell>
+                        <TableCell className="text-right text-muted-foreground">
+                          {stat.balls}
+                        </TableCell>
                         <TableCell className="text-right font-mono font-bold text-primary">
                           {stat.strike_rate.toFixed(1)}
                         </TableCell>
-                        <TableCell className="text-right text-muted-foreground">{stat.dismissals}</TableCell>
+                        <TableCell className="text-right text-muted-foreground">
+                          {stat.dismissals}
+                        </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>

@@ -1,25 +1,58 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, useMemo } from "react";
-import { Plus, Radio, Calendar, MapPin, Target, Sparkles, Filter, ChevronRight, CheckCircle2 } from "lucide-react";
+import {
+  Plus,
+  Radio,
+  Calendar,
+  MapPin,
+  Target,
+  Sparkles,
+  Filter,
+  ChevronRight,
+  CheckCircle2,
+} from "lucide-react";
 import { toast } from "sonner";
 
-import { AppShell } from "@/components/layout/AppShell";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { matchesQuery, teamsQuery, venuesQuery, tournamentsQuery, createLocalMatch, qk } from "@/lib/data";
-import type { Team } from "@/lib/cricket";
-import type { Match, Venue, Tournament } from "@/lib/mock-data";
+import { AppShell } from "@/views/components/layout/AppShell";
+import { Button } from "@/views/components/ui/button";
+import { Badge } from "@/views/components/ui/badge";
+import { Input } from "@/views/components/ui/input";
+import { Label } from "@/views/components/ui/label";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/views/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/views/components/ui/select";
+import {
+  matchesQuery,
+  teamsQuery,
+  venuesQuery,
+  tournamentsQuery,
+  createLocalMatch,
+  qk,
+} from "@/models/data";
+import type { Team } from "@/services/cricket";
+import type { Match, Venue, Tournament } from "@/models/mock-data";
 
 export const Route = createFileRoute("/_authenticated/matches")({
   head: () => ({
     meta: [
       { title: "Match Centre — CrickIQ" },
-      { name: "description", content: "Schedule fixtures, track live ball-by-ball matches, and review scorecards." },
+      {
+        name: "description",
+        content: "Schedule fixtures, track live ball-by-ball matches, and review scorecards.",
+      },
     ],
   }),
   component: MatchesPage,
@@ -48,7 +81,8 @@ function MatchesPage() {
   const filteredMatches = useMemo(() => {
     return (matches as Match[]).filter((m) => {
       if (filterStatus !== "all" && m.status !== filterStatus) return false;
-      if (filterTeam !== "all" && m.home_team_id !== filterTeam && m.away_team_id !== filterTeam) return false;
+      if (filterTeam !== "all" && m.home_team_id !== filterTeam && m.away_team_id !== filterTeam)
+        return false;
       if (searchQuery) {
         const q = searchQuery.toLowerCase();
         const homeName = m.home?.name?.toLowerCase() || "";
@@ -71,6 +105,11 @@ function MatchesPage() {
     const away = (teams as Team[]).find((t) => t.id === awayTeamId);
     const venue = (venues as Venue[]).find((v) => v.id === venueId);
     const tourn = (tournaments as Tournament[]).find((t) => t.id === tournamentId);
+
+    if (!home || !away) {
+      toast.error("Select both teams");
+      return;
+    }
 
     const newMatch = createLocalMatch({
       tournament_id: tournamentId !== "none" ? tournamentId : null,
@@ -260,7 +299,9 @@ function MatchesPage() {
           <div className="col-span-full py-16 text-center">
             <Radio className="mx-auto size-12 text-muted-foreground" />
             <h3 className="mt-3 font-display text-lg font-semibold">No Matches Found</h3>
-            <p className="mt-1 text-sm text-muted-foreground">Adjust your filters or schedule a new match above.</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Adjust your filters or schedule a new match above.
+            </p>
           </div>
         ) : (
           filteredMatches.map((m) => {
@@ -275,9 +316,17 @@ function MatchesPage() {
                 <div>
                   {/* Top Bar: Tournament & Status */}
                   <div className="flex items-center justify-between text-xs text-muted-foreground pb-3 border-b border-border/50">
-                    <span className="truncate max-w-[180px]">{m.tournament?.name || "Bilateral Series"}</span>
+                    <span className="truncate max-w-[180px]">
+                      {m.tournament?.name || "Bilateral Series"}
+                    </span>
                     <Badge
-                      variant={m.status === "live" ? "default" : m.status === "completed" ? "secondary" : "outline"}
+                      variant={
+                        m.status === "live"
+                          ? "default"
+                          : m.status === "completed"
+                            ? "secondary"
+                            : "outline"
+                      }
                       className="capitalize text-[11px]"
                     >
                       {m.status === "live" ? "🔴 Live Now" : m.status}
@@ -291,7 +340,9 @@ function MatchesPage() {
                         <span className="text-2xl">{m.home?.flag || "🏏"}</span>
                         <div>
                           <p className="font-semibold text-base leading-tight">{m.home?.name}</p>
-                          <span className="text-xs text-muted-foreground">Rating #{m.home?.t20i_rating}</span>
+                          <span className="text-xs text-muted-foreground">
+                            Rating #{m.home?.t20i_rating}
+                          </span>
                         </div>
                       </div>
                       {homeInnings && (m.status === "live" || m.status === "completed") ? (
@@ -309,10 +360,14 @@ function MatchesPage() {
                         <span className="text-2xl">{m.away?.flag || "🏏"}</span>
                         <div>
                           <p className="font-semibold text-base leading-tight">{m.away?.name}</p>
-                          <span className="text-xs text-muted-foreground">Rating #{m.away?.t20i_rating}</span>
+                          <span className="text-xs text-muted-foreground">
+                            Rating #{m.away?.t20i_rating}
+                          </span>
                         </div>
                       </div>
-                      {awayInnings && (m.status === "live" || m.status === "completed") && awayInnings.balls > 0 ? (
+                      {awayInnings &&
+                      (m.status === "live" || m.status === "completed") &&
+                      awayInnings.balls > 0 ? (
                         <span className="font-mono font-bold text-lg">
                           {awayInnings.runs}/{awayInnings.wickets}
                           <span className="text-xs text-muted-foreground font-normal ml-1">
@@ -326,11 +381,18 @@ function MatchesPage() {
                   {/* Result or Match Info */}
                   <div className="mt-4 pt-3 border-t border-border/50 text-xs">
                     {m.result_text ? (
-                      <p className="font-semibold text-emerald-600 dark:text-emerald-400">{m.result_text}</p>
+                      <p className="font-semibold text-emerald-600 dark:text-emerald-400">
+                        {m.result_text}
+                      </p>
                     ) : (
                       <div className="flex items-center gap-1.5 text-muted-foreground">
                         <Calendar className="size-3.5 shrink-0" />
-                        <span>{new Date(m.scheduled_at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</span>
+                        <span>
+                          {new Date(m.scheduled_at).toLocaleString([], {
+                            dateStyle: "medium",
+                            timeStyle: "short",
+                          })}
+                        </span>
                       </div>
                     )}
                     <div className="mt-1 flex items-center gap-1.5 text-muted-foreground">
@@ -342,7 +404,12 @@ function MatchesPage() {
 
                 {/* Bottom Actions */}
                 <div className="mt-5 pt-3 flex items-center justify-between gap-2">
-                  <Button asChild size="sm" variant={m.status === "live" ? "default" : "outline"} className="w-full">
+                  <Button
+                    asChild
+                    size="sm"
+                    variant={m.status === "live" ? "default" : "outline"}
+                    className="w-full"
+                  >
                     <Link to="/matches/$matchId" params={{ matchId: m.id }}>
                       {m.status === "live" ? "🔴 Open Live Scorer" : "View Match & XI"}
                       <ChevronRight className="size-4 ml-1" />
