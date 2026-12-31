@@ -63,6 +63,17 @@ Never put the key in `.env` or the repository.
 Add `CRICKETDATA_API_KEY` under Edge Function secrets. **Known problem:** CricketData resets connections
 from Supabase, so the page currently shows an error instead of scores.
 
+As a workaround, fetch from your own computer. Create a file called `.env.sync` in the project folder
+(git ignores it):
+
+```
+DATABASE_URL=your Session pooler string with the password
+CRICKETDATA_API_KEY=your key
+```
+
+Then run `npm run sync:live` once, or `npm run sync:live -- --watch` to repeat every 30 minutes while
+that terminal stays open. Scores are only as fresh as the last run.
+
 ## Deploy the website (Vercel, free)
 
 1. At https://vercel.com, choose **Add New > Project** and import this repository. The framework is Vite.

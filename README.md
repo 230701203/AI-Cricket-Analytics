@@ -16,7 +16,7 @@ Statistics are calculated from stored matches. Gemini only explains them.
 
 ## Known limits
 
-- **Live scores do not work yet:** CricketData.org resets connections from Supabase Edge Functions.
+- **Live scores do not work yet:** CricketData.org resets connections from Supabase Edge Functions. Workaround: `npm run sync:live` (docs/SETUP.md).
 - Match history is refreshed by running the import again; it is not automatic.
 - The win estimate is based on past results only, so treat it as a guide.
 
