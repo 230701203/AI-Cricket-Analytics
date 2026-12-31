@@ -12,7 +12,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "test:db": "bash supabase/tests/run.sh",
-    "import:cricsheet": "tsx scripts/import-cricsheet/index.ts"
+    "import:cricsheet": "tsx scripts/import-cricsheet/index.ts",
+    "sync:live": "tsx --env-file=.env.sync scripts/sync-live/index.ts"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.15",
