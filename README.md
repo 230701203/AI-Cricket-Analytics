@@ -53,7 +53,7 @@ Supabase Edge Function secrets and never commit them.
 - [ ] 10. Coach assistant and match summaries (built; awaiting a live AI test)
 - [ ] 11. Practice auction (built; awaiting a signed-in check)
 - [ ] 12. Live scores (built; needs a CricketData key and a live check)
-- [ ] 13. Reports and export
+- [ ] 13. Reports and PDF export (built; awaiting a signed-in check)
 - [ ] 14. Testing, documentation, deployment
 
 Match data: [Cricsheet](https://cricsheet.org), Open Data Commons Attribution License.
