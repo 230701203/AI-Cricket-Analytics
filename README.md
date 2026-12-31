@@ -1,15 +1,30 @@
 # Cricket Genius Hub
 
-Cricket analytics and team management app: React, TypeScript, Tailwind, Supabase and (later stages) Google Gemini.
+Cricket analytics and team management for the men's international sides of India, Australia, England,
+Pakistan and New Zealand: React, TypeScript, Tailwind, Supabase and Google Gemini.
 
-> Rebuild in progress. Teams, players, matches and analysis still use built-in **sample data**, and saves stay
-> in the browser. These are replaced module by module; do not treat current figures as real statistics.
+## Features
+
+- Teams and players, dashboard and analytics from imported international matches
+- Your own matches and tournaments with ball-by-ball scoring and points tables
+- Playing XI suggestion, opponent and pitch analysis, results-based win estimate
+- Player development, training plans, AI coach, match summaries, practice auction
+- PDF reports
+- Live scores (see the known limit below)
+
+Statistics are calculated from stored matches. Gemini only explains them.
+
+## Known limits
+
+- **Live scores do not work yet:** CricketData.org resets connections from Supabase Edge Functions.
+- Match history is refreshed by running the import again; it is not automatic.
+- The win estimate is based on past results only, so treat it as a guide.
 
 ## Run it
 
 ```bash
 npm install
-cp .env.example .env   # see docs/SETUP.md
+cp .env.example .env   # full steps: docs/SETUP.md
 npm run dev
 ```
 
@@ -17,7 +32,9 @@ npm run dev
 
 ```bash
 npm run typecheck
+npm run lint
 npm test
+npm run test:db   # needs Postgres 15+
 npm run build
 ```
 
@@ -29,7 +46,7 @@ npm run build
 | `src/services` | Pure cricket rules (no UI, no network) |
 | `src/controllers` | Hooks and route guards joining views to models |
 | `src/views` | Reusable components and layout |
-| `src/routes` | Pages (TanStack Router file routes). Page logic moves into controllers as each module is rebuilt |
+| `src/routes` | Pages (TanStack Router file routes) |
 | `src/lib` | Supabase client and utilities |
 | `supabase/migrations` | Database schema and security rules |
 | `supabase/tests` | Database security tests (`npm run test:db`) |
@@ -38,22 +55,5 @@ npm run build
 
 Only the Supabase URL and publishable key belong in `.env`. Add `GEMINI_API_KEY` and `CRICKETDATA_API_KEY` as
 Supabase Edge Function secrets and never commit them.
-
-## Roadmap
-
-- [x] 1. Cleanup and MVC foundation
-- [x] 2. Supabase schema, login, roles, security rules
-- [x] 3. Cricsheet import and statistics
-- [x] 4. Teams and players
-- [ ] 5. Dashboard and analytics (built on real data; awaiting a signed-in check)
-- [ ] 6. Matches, tournaments, scoring (built; awaiting a signed-in check)
-- [ ] 7. Squad and Playing XI (built; awaiting a signed-in check)
-- [ ] 8. Pitch, opponent and winner prediction with Gemini (built; awaiting a live AI test)
-- [ ] 9. Player development and training (built; awaiting a live AI test)
-- [ ] 10. Coach assistant and match summaries (built; awaiting a live AI test)
-- [ ] 11. Practice auction (built; awaiting a signed-in check)
-- [ ] 12. Live scores (built; needs a CricketData key and a live check)
-- [ ] 13. Reports and PDF export (built; awaiting a signed-in check)
-- [ ] 14. Testing, documentation, deployment
 
 Match data: [Cricsheet](https://cricsheet.org), Open Data Commons Attribution License.
