@@ -44,7 +44,7 @@ Deno.serve(async (req) => {
   });
   if (!user.ok) return reply({ error: "Please sign in again." }, 401);
 
-  const key = Deno.env.get("CRICKETDATA_API_KEY");
+  const key = Deno.env.get("CRICKETDATA_API_KEY")?.trim();
   if (!key) return reply({ error: "The CRICKETDATA_API_KEY secret has not been added yet." }, 503);
 
   const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -72,7 +72,11 @@ Deno.serve(async (req) => {
         const matches = await fetchMatches(key);
         await db("", { matches, fetched_at: new Date().toISOString(), error: null });
       } catch (e) {
-        console.error("CricketData error", e instanceof Error ? e.name : "unknown");
+        // Network errors quote the request address, so hide the key before logging.
+        const detail = String(e)
+          .replaceAll(encodeURIComponent(key), "[key]")
+          .replaceAll(key, "[key]");
+        console.error("CricketData error", detail);
         await db("", { error: "CricketData could not be reached or refused the request." });
       }
     }
