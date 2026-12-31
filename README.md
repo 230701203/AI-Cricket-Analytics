@@ -36,8 +36,8 @@ npm run build
 
 ## Secrets
 
-Only the Supabase URL and publishable key belong in `.env`. Gemini and cricket API keys will be stored as
-Supabase secrets and never committed.
+Only the Supabase URL and publishable key belong in `.env`. Add `GEMINI_API_KEY` and `CRICKETDATA_API_KEY` as
+Supabase Edge Function secrets and never commit them.
 
 ## Roadmap
 
@@ -52,7 +52,7 @@ Supabase secrets and never committed.
 - [ ] 9. Player development and training (built; awaiting a live AI test)
 - [ ] 10. Coach assistant and match summaries (built; awaiting a live AI test)
 - [ ] 11. Practice auction (built; awaiting a signed-in check)
-- [ ] 12. Live data sync
+- [ ] 12. Live scores (built; needs a CricketData key and a live check)
 - [ ] 13. Reports and export
 - [ ] 14. Testing, documentation, deployment
 

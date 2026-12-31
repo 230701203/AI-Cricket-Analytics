@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   LineChart,
   LogOut,
+  Radio,
   Shield,
   Sparkles,
   Swords,
@@ -30,6 +31,7 @@ import { TimeClock } from "@/views/components/layout/TimeClock";
 const NAV = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/matches", label: "Match centre", icon: CalendarDays },
+  { to: "/live", label: "Live scores", icon: Radio },
   { to: "/tournaments", label: "Tournaments", icon: Trophy },
   { to: "/selection", label: "Playing XI", icon: Target },
   { to: "/auction", label: "Practice auction", icon: Gavel },
