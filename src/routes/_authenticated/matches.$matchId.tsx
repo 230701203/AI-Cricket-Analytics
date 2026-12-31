@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { AppShell } from "@/views/components/layout/AppShell";
 import { SectionState } from "@/views/components/cricket/Analytics";
 import { NativeSelect } from "@/views/components/cricket/NativeSelect";
+import { MatchSummary } from "@/views/components/cricket/MatchSummary";
 import { Scorecard } from "@/views/components/cricket/Scorecard";
 import { Scorer } from "@/views/components/cricket/Scorer";
 import { Button } from "@/views/components/ui/button";
@@ -136,6 +137,10 @@ function MatchPage() {
       {query.data === null ? <p className="text-sm">This match could not be found.</p> : null}
       {match?.result_text ? (
         <p className="panel p-4 font-semibold text-primary">{match.result_text}</p>
+      ) : null}
+
+      {match && match.status === "completed" && match.innings.length > 0 ? (
+        <MatchSummary key={match.id} match={match} />
       ) : null}
 
       {match && owner && !done ? (

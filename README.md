@@ -50,7 +50,7 @@ Supabase secrets and never committed.
 - [ ] 7. Squad and Playing XI (built; awaiting a signed-in check)
 - [ ] 8. Pitch, opponent and winner prediction with Gemini (built; awaiting a live AI test)
 - [ ] 9. Player development and training (built; awaiting a live AI test)
-- [ ] 10. Coach assistant and match summaries
+- [ ] 10. Coach assistant and match summaries (built; awaiting a live AI test)
 - [ ] 11. Auction
 - [ ] 12. Live data sync
 - [ ] 13. Reports and export

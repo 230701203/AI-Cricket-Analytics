@@ -15,6 +15,9 @@ const TASKS: Record<string, string> = {
     "Assess the pitch from the ground's record and the observed conditions: how it is likely to play, what to do at the toss, and which kind of players it should suit.",
   training:
     "Write a four-week training plan for this player based on the figures: two or three priorities, specific drills for each with how often to do them, and one measurable target per priority. Suit the plan to the format and role.",
+  chat: "Answer data.question as a cricket coach, using data.history for context. Quote figures only from data.context; if a figure you need is not there, say you do not have it. General coaching, rules and tactics advice is welcome. Politely decline anything that is not about cricket.",
+  summary:
+    "Write a short match report from this scorecard: the result, how each innings went and the players who made the difference. Do not describe events the scorecard does not show.",
 };
 
 const SYSTEM =
@@ -45,7 +48,7 @@ Deno.serve(async (req) => {
   const model = Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash";
 
   const raw = await req.text();
-  if (raw.length > 12_000) return reply({ error: "Too much data." }, 413);
+  if (raw.length > 30_000) return reply({ error: "Too much data." }, 413);
   let task: string;
   let data: unknown;
   try {

@@ -11,13 +11,11 @@ import { supabase } from "@/lib/supabase/client";
 import type { AppRole, Player, Team } from "@/services/cricket";
 import {
   INITIAL_AUCTIONS,
-  INITIAL_MATCHES,
   INITIAL_PLAYERS,
   INITIAL_TEAMS,
   INITIAL_TOURNAMENTS,
   INITIAL_VENUES,
   type Auction,
-  type Match,
   type PitchReport,
   type Tournament,
   type Venue,
@@ -111,32 +109,6 @@ export const tournamentsQuery = queryOptions({
       // Fall back
     }
     return local;
-  },
-});
-
-export const matchesQuery = queryOptions({
-  queryKey: qk.matches,
-  queryFn: async (): Promise<Match[]> => {
-    const local = getLocal<Match[]>(LS_KEYS.matches, [] as never[]);
-    if (local && local.length > 0) return local;
-
-    try {
-      const { data, error } = await supabase
-        .from("matches")
-        .select(
-          "*, home:home_team_id(*), away:away_team_id(*), venue:venue_id(*), tournament:tournament_id(name), innings(*)",
-        )
-        // Imported matches are shown once the match screens are rebuilt (stage 6).
-        .eq("source", "manual")
-        .order("scheduled_at", { ascending: true });
-      if (!error && data && data.length > 0) {
-        return data as unknown as Match[];
-      }
-    } catch {
-      // Fall back
-    }
-
-    return INITIAL_MATCHES;
   },
 });
 
