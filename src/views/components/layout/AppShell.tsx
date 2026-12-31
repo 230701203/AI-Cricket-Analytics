@@ -25,7 +25,6 @@ import { Button } from "@/views/components/ui/button";
 import { Badge } from "@/views/components/ui/badge";
 import { ScrollArea } from "@/views/components/ui/scroll-area";
 import { TimeClock } from "@/views/components/layout/TimeClock";
-import { AIChatBotWidget } from "@/views/components/cricket/AIChatBotWidget";
 
 const NAV = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -131,9 +130,8 @@ export function AppShell({
             ))}
           </div>
         </header>
-        <main className="px-5 py-6">{children}</main>
+        <main className="px-5 pt-6 pb-28">{children}</main>
       </div>
-      <AIChatBotWidget />
     </div>
   );
 }

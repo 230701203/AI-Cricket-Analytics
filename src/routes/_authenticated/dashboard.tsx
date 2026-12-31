@@ -1,213 +1,123 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Activity, BarChart3, LineChart, Swords, Target, Users } from "lucide-react";
-import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
+import { useState } from "react";
+import { BarChart3, CalendarDays, Target, Trophy, Users } from "lucide-react";
 
 import { AppShell } from "@/views/components/layout/AppShell";
 import { StatCard } from "@/views/components/cricket/StatCard";
+import {
+  FormatTabs,
+  RankTable,
+  SectionState,
+  SimpleBars,
+} from "@/views/components/cricket/Analytics";
 import { Button } from "@/views/components/ui/button";
-import { playersQuery, profileQuery, teamsQuery } from "@/models/data";
-import { impactScore } from "@/services/engine";
-import type { Player } from "@/services/cricket";
+import { profileQuery } from "@/models/data";
+import { leadersQuery, overviewQuery, recentResultsQuery } from "@/models/analyticsRepository";
+import type { Format } from "@/models/teamRepository";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
     meta: [
       { title: "Dashboard — CrickIQ" },
-      {
-        name: "description",
-        content:
-          "Role-based cricket command centre: squad strength, tactical reads, and AI insights.",
-      },
+      { name: "description", content: "Recent international results and leading players." },
     ],
   }),
   component: Dashboard,
 });
 
 function Dashboard() {
+  const [format, setFormat] = useState<Format>("t20");
   const { data: profile } = useQuery(profileQuery);
-  const { data: teams = [] } = useQuery(teamsQuery);
-  const { data: players = [] } = useQuery(playersQuery);
-
-  const topImpact = (players as Player[])
-    .map((p) => ({
-      name: p.full_name.split(" ").slice(-1)[0],
-      impact: impactScore(p).total,
-      country: p.country,
-    }))
-    .sort((a, b) => b.impact - a.impact)
-    .slice(0, 8);
+  const overview = useQuery(overviewQuery);
+  const results = useQuery(recentResultsQuery(format));
+  const runs = useQuery(leadersQuery(format, "runs", null));
+  const wickets = useQuery(leadersQuery(format, "wickets", null));
+  const bars = (rows: typeof runs.data, key: "runs" | "wickets") =>
+    (rows ?? []).slice(0, 5).map((r) => ({
+      name: r.full_name?.split(" ").slice(-1)[0] ?? "",
+      [key]: r[key] ?? 0,
+    }));
 
   return (
     <AppShell
       title={`Welcome back, ${profile?.full_name?.split(" ")[0] ?? ""}`}
-      subtitle="Everything on your plate today — squad depth, pitch reads, and T20 model output."
+      subtitle="India, Australia, England, Pakistan and New Zealand over the last three years."
       actions={
         <Button asChild size="sm">
-          <Link to="/selection">
-            <Target className="size-4 mr-1.5" /> Recommend Playing XI
+          <Link to="/analytics">
+            <BarChart3 className="mr-1.5 size-4" /> Analytics
           </Link>
         </Button>
       }
     >
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <StatCard label="Matches" value={overview.data?.matches ?? "-"} icon={Trophy} />
+        <StatCard label="Players" value={overview.data?.players ?? "-"} icon={Users} />
         <StatCard
-          label="Teams tracked"
-          value={teams.length}
-          icon={Users}
-          hint="International T20I dataset"
+          label="Latest match"
+          value={
+            overview.data?.latest
+              ? new Date(overview.data.latest).toLocaleDateString(undefined, {
+                  day: "numeric",
+                  month: "short",
+                })
+              : "-"
+          }
+          hint="Newest match imported"
+          icon={CalendarDays}
         />
-        <StatCard
-          label="Players in database"
-          value={players.length}
-          icon={Target}
-          tone="primary"
-          hint="Last 3 years of T20I form"
-        />
-        <StatCard
-          label="Match Format"
-          value="T20"
-          icon={Activity}
-          hint="White-ball 20-over optimization"
-        />
-        <StatCard
-          label="Analytics Modules"
-          value="6 Active"
-          icon={BarChart3}
-          tone="accent"
-          hint="Selection, Pitch, Opponent & more"
-        />
+        <StatCard label="Teams followed" value={5} icon={Target} />
+      </div>
+      <SectionState query={overview} empty={false} />
+
+      <div className="mt-6">
+        <FormatTabs value={format} onChange={setFormat} />
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-5">
-        <section className="panel p-5 lg:col-span-3">
-          <h2 className="font-display text-lg font-semibold">Highest impact players</h2>
-          <p className="text-sm text-muted-foreground">
-            Composite rating from runs per innings, strike-rate edge, wickets per match and economy.
-          </p>
-          <div className="mt-4 h-72">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={topImpact}>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-                <XAxis dataKey="name" stroke="var(--muted-foreground)" fontSize={12} />
-                <YAxis stroke="var(--muted-foreground)" fontSize={12} />
-                <Tooltip
-                  contentStyle={{
-                    background: "var(--popover)",
-                    border: "1px solid var(--border)",
-                    borderRadius: 8,
-                    color: "var(--popover-foreground)",
-                  }}
+      <section className="panel mt-4 p-4">
+        <h2 className="font-display text-lg font-semibold">Recent results</h2>
+        <SectionState query={results} empty={results.data?.length === 0} />
+        <ul className="divide-y divide-border/60">
+          {results.data?.map((m) => (
+            <li key={m.id} className="py-3 text-sm">
+              <p className="font-semibold">
+                {m.home?.name} v {m.away?.name}
+              </p>
+              <p>{m.result_text}</p>
+              <p className="text-xs text-muted-foreground">
+                {new Date(m.scheduled_at).toLocaleDateString()}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        {(
+          [
+            ["Top run scorers", runs, "runs", "Runs"],
+            ["Top wicket takers", wickets, "wickets", "Wickets"],
+          ] as const
+        ).map(([title, query, key, label]) => (
+          <section key={key} className="panel p-4">
+            <h2 className="font-display text-lg font-semibold">{title}</h2>
+            <SectionState query={query} empty={query.data?.length === 0} />
+            {query.data?.length ? (
+              <>
+                <SimpleBars data={bars(query.data, key)} dataKey={key} label={label} />
+                <RankTable
+                  head={[label]}
+                  rows={query.data.slice(0, 5).map((r) => ({
+                    key: r.player_id ?? "",
+                    name: r.full_name ?? "",
+                    sub: r.team_name ?? "",
+                    cells: [r[key] ?? 0],
+                  }))}
                 />
-                <Bar dataKey="impact" fill="var(--primary)" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </section>
-
-        <section className="panel p-5 lg:col-span-2">
-          <h2 className="font-display text-lg font-semibold">Tactical Quick Access</h2>
-          <p className="text-sm text-muted-foreground">
-            Direct links to tactical decision modules.
-          </p>
-          <div className="mt-4 space-y-2.5">
-            <Link
-              to="/selection"
-              className="flex items-center justify-between rounded-lg border border-border/60 p-3 hover:border-primary/50 hover:bg-secondary/40 transition-colors"
-            >
-              <div className="flex items-center gap-3">
-                <Target className="size-4 text-primary" />
-                <div>
-                  <p className="text-sm font-medium">Playing XI Recommendation</p>
-                  <p className="text-xs text-muted-foreground">
-                    Constraint-based squad optimization for T20
-                  </p>
-                </div>
-              </div>
-              <span className="text-xs text-primary font-medium">Open &rarr;</span>
-            </Link>
-
-            <Link
-              to="/pitch"
-              className="flex items-center justify-between rounded-lg border border-border/60 p-3 hover:border-primary/50 hover:bg-secondary/40 transition-colors"
-            >
-              <div className="flex items-center gap-3">
-                <Activity className="size-4 text-primary" />
-                <div>
-                  <p className="text-sm font-medium">AI Pitch Analysis</p>
-                  <p className="text-xs text-muted-foreground">
-                    Condition inputs to par score and toss strategy
-                  </p>
-                </div>
-              </div>
-              <span className="text-xs text-primary font-medium">Open &rarr;</span>
-            </Link>
-
-            <Link
-              to="/opponent"
-              className="flex items-center justify-between rounded-lg border border-border/60 p-3 hover:border-primary/50 hover:bg-secondary/40 transition-colors"
-            >
-              <div className="flex items-center gap-3">
-                <Swords className="size-4 text-primary" />
-                <div>
-                  <p className="text-sm font-medium">Opponent Analysis</p>
-                  <p className="text-xs text-muted-foreground">
-                    Phase matchups, key threats & bowling plans
-                  </p>
-                </div>
-              </div>
-              <span className="text-xs text-primary font-medium">Open &rarr;</span>
-            </Link>
-
-            <Link
-              to="/development"
-              className="flex items-center justify-between rounded-lg border border-border/60 p-3 hover:border-primary/50 hover:bg-secondary/40 transition-colors"
-            >
-              <div className="flex items-center gap-3">
-                <LineChart className="size-4 text-primary" />
-                <div>
-                  <p className="text-sm font-medium">Player Development</p>
-                  <p className="text-xs text-muted-foreground">
-                    Weakness detection vs pace/spin with training drills
-                  </p>
-                </div>
-              </div>
-              <span className="text-xs text-primary font-medium">Open &rarr;</span>
-            </Link>
-          </div>
-        </section>
-      </div>
-
-      <div className="mt-6 grid gap-4 md:grid-cols-3">
-        {[
-          {
-            to: "/selection",
-            label: "Recommend a Playing XI",
-            icon: Target,
-            body: "Constraint-based selection tuned to pitch conditions and opponent matchups.",
-          },
-          {
-            to: "/pitch",
-            label: "Read the pitch",
-            icon: Activity,
-            body: "Grass, moisture, cracks and dew converted into toss and total calls.",
-          },
-          {
-            to: "/opponent",
-            label: "Opponent breakdown",
-            icon: Swords,
-            body: "Phase-by-phase tactical plans against each batter and bowler.",
-          },
-        ].map((c) => (
-          <Link
-            key={c.to}
-            to={c.to}
-            className="panel group p-5 transition-colors hover:border-primary/60"
-          >
-            <c.icon className="size-5 text-primary" />
-            <p className="mt-3 font-medium">{c.label}</p>
-            <p className="mt-1 text-sm text-muted-foreground">{c.body}</p>
-          </Link>
+              </>
+            ) : null}
+          </section>
         ))}
       </div>
     </AppShell>

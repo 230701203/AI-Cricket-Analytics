@@ -49,3 +49,11 @@ string, then put your database password in it. Treat it like a password.
 The free plan allows 500 MB. Check the size under **Reports > Database** after the first import.
 
 Match data is from Cricsheet, under the Open Data Commons Attribution License. The app will show this credit wherever the data appears.
+
+## Gemini (AI analysis)
+
+1. Create a key at https://aistudio.google.com/apikey.
+2. In Supabase, open Edge Functions, then Secrets, and add `GEMINI_API_KEY`. `GEMINI_MODEL` is optional (default `gemini-3.8-flash`).
+3. Deploy the function: `supabase functions deploy ai`.
+
+Never put the key in `.env` or the repository.
