@@ -48,12 +48,26 @@ string, then put your database password in it. Treat it like a password.
 
 The free plan allows 500 MB. Check the size under **Reports > Database** after the first import.
 
-Match data is from Cricsheet, under the Open Data Commons Attribution License. The app will show this credit wherever the data appears.
+Match data is from Cricsheet, under the Open Data Commons Attribution License. Keep this credit if you share the data.
 
 ## Gemini (AI analysis)
 
 1. Create a key at https://aistudio.google.com/apikey.
 2. In Supabase, open Edge Functions, then Secrets, and add `GEMINI_API_KEY`. `GEMINI_MODEL` is optional (default `gemini-3.8-flash`).
-3. Deploy the function: `supabase functions deploy ai`.
+3. Deploy the functions: `npx supabase functions deploy ai` and `npx supabase functions deploy live`.
 
 Never put the key in `.env` or the repository.
+
+## Live scores (CricketData.org)
+
+Add `CRICKETDATA_API_KEY` under Edge Function secrets. **Known problem:** CricketData resets connections
+from Supabase, so the page currently shows an error instead of scores.
+
+## Deploy the website (Vercel, free)
+
+1. At https://vercel.com, choose **Add New > Project** and import this repository. The framework is Vite.
+2. Add the environment variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`, then deploy.
+3. In Supabase, under **Authentication > URL Configuration**, set the Site URL to your Vercel address and
+   add `https://your-app.vercel.app/**` to the redirect URLs.
+
+`vercel.json` sends every path to the app, so reloading a page works.

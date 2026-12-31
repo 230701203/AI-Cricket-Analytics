@@ -1,29 +1,23 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useState, useMemo } from "react";
-import {
-  Gauge,
-  Download,
-  FileSpreadsheet,
-  FileText,
-  Printer,
-  CheckCircle2,
-  Trophy,
-  Users,
-  Activity,
-} from "lucide-react";
+import { useState } from "react";
 import { toast } from "sonner";
 
+import { downloadPdf } from "@/lib/pdf";
+import { venueAveragesQuery } from "@/models/analyticsRepository";
+import { tournamentListQuery } from "@/models/matchRepository";
+import {
+  reportTeamsQuery,
+  teamMatchesReportQuery,
+  teamPlayersReportQuery,
+} from "@/models/reportRepository";
+import { FORMAT_LABELS, type Format } from "@/models/teamRepository";
+import { playerReport, resultsReport, standingsReport, venueReport } from "@/services/report";
+import { standings } from "@/services/scoring";
+import { FormatTabs, SectionState } from "@/views/components/cricket/Analytics";
+import { NativeSelect } from "@/views/components/cricket/NativeSelect";
 import { AppShell } from "@/views/components/layout/AppShell";
 import { Button } from "@/views/components/ui/button";
-import { Badge } from "@/views/components/ui/badge";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/views/components/ui/select";
 import {
   Table,
   TableBody,
@@ -32,351 +26,132 @@ import {
   TableHeader,
   TableRow,
 } from "@/views/components/ui/table";
-import { teamsQuery, playersQuery, tournamentsQuery, venuesQuery } from "@/models/data";
-import { impactScore } from "@/services/engine";
-import { statsFor, fmt, type Player, type Team } from "@/services/cricket";
-import type { Tournament, Venue } from "@/models/mock-data";
 
 export const Route = createFileRoute("/_authenticated/reports")({
-  head: () => ({
-    meta: [
-      { title: "Reports & Exports — CrickIQ" },
-      {
-        name: "description",
-        content: "Generate and export player records, tournament standings, and match briefings.",
-      },
-    ],
-  }),
+  head: () => ({ meta: [{ title: "Reports — CrickIQ" }] }),
   component: ReportsPage,
 });
 
-type ReportType = "players" | "tournaments" | "venues";
+const KINDS = [
+  { value: "players", label: "Player statistics" },
+  { value: "results", label: "Recent results" },
+  { value: "venues", label: "Grounds" },
+  { value: "standings", label: "Tournament points table" },
+];
 
 function ReportsPage() {
-  const { data: teams = [] } = useQuery(teamsQuery);
-  const { data: players = [] } = useQuery(playersQuery);
-  const { data: tournaments = [] } = useQuery(tournamentsQuery);
-  const { data: venues = [] } = useQuery(venuesQuery);
+  const [kind, setKind] = useState("players");
+  const [format, setFormat] = useState<Format>("t20");
+  const [pickedTeam, setTeam] = useState("");
+  const [pickedTournament, setTournament] = useState("");
 
-  const [reportType, setReportType] = useState<ReportType>("players");
-  const [selectedTeam, setSelectedTeam] = useState<string>("all");
+  const teams = useQuery(reportTeamsQuery);
+  const teamId = pickedTeam || teams.data?.[0]?.id || "";
+  const teamName = teams.data?.find((t) => t.id === teamId)?.name ?? "";
+  const players = useQuery({
+    ...teamPlayersReportQuery(teamId, format),
+    enabled: kind === "players" && Boolean(teamId),
+  });
+  const results = useQuery({
+    ...teamMatchesReportQuery(teamId, format),
+    enabled: kind === "results" && Boolean(teamId),
+  });
+  const venues = useQuery({ ...venueAveragesQuery(format), enabled: kind === "venues" });
+  const tournaments = useQuery({ ...tournamentListQuery, enabled: kind === "standings" });
 
-  const filteredPlayers = useMemo(() => {
-    return (players as Player[]).filter(
-      (p) => selectedTeam === "all" || p.team_id === selectedTeam,
-    );
-  }, [players, selectedTeam]);
+  const tournament =
+    tournaments.data?.find((t) => t.id === pickedTournament) ?? tournaments.data?.[0];
+  const names = Object.fromEntries(
+    (tournament?.tournament_teams ?? []).map((t) => [t.team_id, t.teams?.name ?? "Team"]),
+  );
 
-  function exportCSV() {
-    let headers: string[] = [];
-    let rows: string[][] = [];
-
-    if (reportType === "players") {
-      headers = [
-        "Full Name",
-        "Country",
-        "Role",
-        "Batting Style",
-        "Bowling Style",
-        "Matches",
-        "Runs",
-        "SR",
-        "Avg",
-        "Wickets",
-        "Econ",
-        "Impact",
-      ];
-      rows = filteredPlayers.map((p) => {
-        const s = statsFor(p);
-        const imp = impactScore(p);
-        return [
-          `"${p.full_name}"`,
-          `"${p.country}"`,
-          `"${p.role}"`,
-          `"${p.batting_style}"`,
-          `"${p.bowling_style || "-"}"`,
-          String(s?.matches || 0),
-          String(s?.runs || 0),
-          fmt(s?.strike_rate, 1),
-          fmt(s?.batting_avg, 1),
-          String(s?.wickets || 0),
-          fmt(s?.economy),
-          imp.total.toFixed(1),
-        ];
-      });
-    } else if (reportType === "venues") {
-      headers = [
-        "Venue Name",
-        "City",
-        "Country",
-        "Avg 1st Innings",
-        "Pace Factor",
-        "Spin Factor",
-        "Notes",
-      ];
-      rows = (venues as Venue[]).map((v) => [
-        `"${v.name}"`,
-        `"${v.city}"`,
-        `"${v.country}"`,
-        String(v.avg_first_innings),
-        String(v.pace_factor),
-        String(v.spin_factor),
-        `"${v.notes}"`,
-      ]);
-    } else {
-      headers = ["Tournament", "Format", "Status", "Start Date", "End Date"];
-      rows = (tournaments as Tournament[]).map((t) => [
-        `"${t.name}"`,
-        `"${t.format}"`,
-        `"${t.status}"`,
-        `"${t.start_date}"`,
-        `"${t.end_date}"`,
-      ]);
-    }
-
-    const csvContent =
-      "data:text/csv;charset=utf-8," +
-      [headers.join(","), ...rows.map((e) => e.join(","))].join("\n");
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `CrickIQ_${reportType}_report.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    toast.success(`Exported ${reportType} report as CSV!`);
-  }
-
-  function exportJSON() {
-    let dataToExport: object[] = filteredPlayers;
-    if (reportType === "venues") dataToExport = venues;
-    if (reportType === "tournaments") dataToExport = tournaments;
-
-    const dataStr =
-      "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(dataToExport, null, 2));
-    const downloadAnchor = document.createElement("a");
-    downloadAnchor.setAttribute("href", dataStr);
-    downloadAnchor.setAttribute("download", `CrickIQ_${reportType}_report.json`);
-    document.body.appendChild(downloadAnchor);
-    downloadAnchor.click();
-    downloadAnchor.remove();
-    toast.success(`Exported ${reportType} as JSON!`);
-  }
-
-  function printReport() {
-    window.print();
-  }
+  const suffix = FORMAT_LABELS[format];
+  const report =
+    kind === "players"
+      ? playerReport(`${teamName} ${suffix} player statistics`, players.data ?? [])
+      : kind === "results"
+        ? resultsReport(`${teamName} ${suffix} recent results`, results.data ?? [])
+        : kind === "venues"
+          ? venueReport(`Most used ${suffix} grounds`, venues.data ?? [])
+          : standingsReport(
+              `${tournament?.name ?? "Tournament"} points table`,
+              names,
+              tournament ? standings(Object.keys(names), tournament.matches) : [],
+            );
+  const query = { players, results, venues, standings: tournaments }[
+    kind as "players" | "results" | "venues" | "standings"
+  ];
+  const usesTeam = kind === "players" || kind === "results";
 
   return (
-    <AppShell
-      title="Reports & Data Export"
-      subtitle="Generate, preview, and download custom statistics reports in CSV, JSON, or printable format."
-      actions={
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={printReport}>
-            <Printer className="size-4 mr-1" /> Print Report
-          </Button>
-          <Button variant="outline" size="sm" onClick={exportJSON}>
-            <FileText className="size-4 mr-1" /> JSON
-          </Button>
-          <Button size="sm" onClick={exportCSV}>
-            <Download className="size-4 mr-1" /> Export CSV
-          </Button>
-        </div>
-      }
-    >
-      {/* Report Type Selector Cards */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {[
-          {
-            type: "players" as const,
-            title: "Player Statistics Sheet",
-            desc: "Batting, bowling, and impact scores for all squads",
-            icon: Users,
-          },
-          {
-            type: "tournaments" as const,
-            title: "Tournament Standings",
-            desc: "Competition tables, fixtures, and points",
-            icon: Trophy,
-          },
-          {
-            type: "venues" as const,
-            title: "Venue & Pitch Intelligence",
-            desc: "Par totals and pace/spin bias profiles",
-            icon: Activity,
-          },
-        ].map((r) => (
-          <button
-            key={r.type}
-            onClick={() => setReportType(r.type)}
-            className={`panel p-5 text-left transition-all ${
-              reportType === r.type
-                ? "border-primary bg-primary/5 ring-1 ring-primary shadow-sm"
-                : "hover:border-primary/50"
-            }`}
-          >
-            <r.icon
-              className={`size-5 ${reportType === r.type ? "text-primary" : "text-muted-foreground"}`}
-            />
-            <h3 className="mt-3 font-semibold text-sm">{r.title}</h3>
-            <p className="mt-1 text-xs text-muted-foreground">{r.desc}</p>
-          </button>
-        ))}
+    <AppShell title="Reports" subtitle="Preview a report and download it as a PDF.">
+      <div className="grid gap-3 sm:grid-cols-3">
+        <NativeSelect
+          label="Report"
+          value={kind}
+          onChange={(e) => setKind(e.target.value)}
+          options={KINDS}
+        />
+        {usesTeam ? (
+          <NativeSelect
+            label="Team"
+            value={teamId}
+            onChange={(e) => setTeam(e.target.value)}
+            options={(teams.data ?? []).map((t) => ({ value: t.id, label: t.name }))}
+          />
+        ) : null}
+        {kind === "standings" ? (
+          <NativeSelect
+            label="Tournament"
+            value={tournament?.id ?? ""}
+            onChange={(e) => setTournament(e.target.value)}
+            options={(tournaments.data ?? []).map((t) => ({ value: t.id, label: t.name }))}
+          />
+        ) : null}
       </div>
+      {kind !== "standings" ? (
+        <div className="mt-3">
+          <FormatTabs value={format} onChange={setFormat} />
+        </div>
+      ) : null}
 
-      {/* Report Preview Panel */}
-      <div className="mt-6 panel p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/50 pb-4">
-          <div>
-            <h3 className="font-display text-lg font-bold capitalize">
-              {`Preview: ${reportType} Report`}
-            </h3>
-            <p className="text-xs text-muted-foreground">
-              {"Review table before downloading or printing."}
-            </p>
-          </div>
+      <Button
+        className="mt-4"
+        disabled={!report.rows.length}
+        onClick={() =>
+          void downloadPdf(report).catch(() => toast.error("Could not create the PDF."))
+        }
+      >
+        Download PDF
+      </Button>
 
-          {reportType === "players" && (
-            <div className="flex items-center gap-2">
-              <Select value={selectedTeam} onValueChange={setSelectedTeam}>
-                <SelectTrigger className="h-8 text-xs w-36">
-                  <SelectValue placeholder="All Teams" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Teams</SelectItem>
-                  {(teams as Team[]).map((t) => (
-                    <SelectItem key={t.id} value={t.id}>
-                      {t.flag} {t.short_name}
-                    </SelectItem>
+      <SectionState query={usesTeam && teams.error ? teams : query} empty={false} />
+      {query.isSuccess && !report.rows.length ? (
+        <p className="py-4 text-sm text-muted-foreground">Nothing to report yet.</p>
+      ) : null}
+      {report.rows.length ? (
+        <div className="panel mt-4 overflow-x-auto p-4">
+          <h2 className="font-display text-lg font-semibold">{report.title}</h2>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                {report.head.map((h) => (
+                  <TableHead key={h}>{h}</TableHead>
+                ))}
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {report.rows.map((row, i) => (
+                <TableRow key={i}>
+                  {row.map((cell, j) => (
+                    <TableCell key={j}>{cell}</TableCell>
                   ))}
-                </SelectContent>
-              </Select>
-            </div>
-          )}
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         </div>
-
-        {/* Dynamic Table / Dataset Preview */}
-        <div className="overflow-x-auto">
-          {reportType === "players" && (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Player</TableHead>
-                  <TableHead>Role</TableHead>
-                  <TableHead>Bat / Bowl Style</TableHead>
-                  <TableHead className="text-right">Mat</TableHead>
-                  <TableHead className="text-right">Runs</TableHead>
-                  <TableHead className="text-right">SR</TableHead>
-                  <TableHead className="text-right">Avg</TableHead>
-                  <TableHead className="text-right">Wkts</TableHead>
-                  <TableHead className="text-right">Econ</TableHead>
-                  <TableHead className="text-right">Impact</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredPlayers.slice(0, 15).map((p) => {
-                  const s = statsFor(p);
-                  const imp = impactScore(p);
-                  return (
-                    <TableRow key={p.id}>
-                      <TableCell className="font-semibold text-xs">
-                        {p.full_name} ({p.country})
-                      </TableCell>
-                      <TableCell className="capitalize text-xs">{p.role}</TableCell>
-                      <TableCell className="text-xs text-muted-foreground">
-                        {p.batting_style}
-                        {p.bowling_style ? ` · ${p.bowling_style}` : ""}
-                      </TableCell>
-                      <TableCell className="text-right text-xs">{s?.matches || 0}</TableCell>
-                      <TableCell className="text-right font-bold text-xs">{s?.runs || 0}</TableCell>
-                      <TableCell className="text-right text-xs font-mono">
-                        {fmt(s?.strike_rate, 1)}
-                      </TableCell>
-                      <TableCell className="text-right text-xs font-mono">
-                        {fmt(s?.batting_avg, 1)}
-                      </TableCell>
-                      <TableCell className="text-right text-xs font-bold text-destructive">
-                        {s?.wickets || 0}
-                      </TableCell>
-                      <TableCell className="text-right text-xs font-mono">
-                        {fmt(s?.economy)}
-                      </TableCell>
-                      <TableCell className="text-right font-bold text-xs text-primary">
-                        ★ {imp.total.toFixed(1)}
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          )}
-
-          {reportType === "venues" && (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Venue Name</TableHead>
-                  <TableHead>City & Country</TableHead>
-                  <TableHead className="text-right">Avg 1st Innings</TableHead>
-                  <TableHead className="text-right">Pace Bias</TableHead>
-                  <TableHead className="text-right">Spin Bias</TableHead>
-                  <TableHead>Characteristics</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {(venues as Venue[]).map((v) => (
-                  <TableRow key={v.id}>
-                    <TableCell className="font-semibold text-xs">{v.name}</TableCell>
-                    <TableCell className="text-xs text-muted-foreground">
-                      {v.city}, {v.country}
-                    </TableCell>
-                    <TableCell className="text-right font-mono font-bold text-xs">
-                      {v.avg_first_innings} runs
-                    </TableCell>
-                    <TableCell className="text-right font-mono text-xs">{v.pace_factor}x</TableCell>
-                    <TableCell className="text-right font-mono text-xs">{v.spin_factor}x</TableCell>
-                    <TableCell className="text-xs text-muted-foreground">{v.notes}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
-
-          {reportType === "tournaments" && (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Tournament Name</TableHead>
-                  <TableHead>Format</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Dates</TableHead>
-                  <TableHead className="text-right">Teams</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {(tournaments as Tournament[]).map((t) => (
-                  <TableRow key={t.id}>
-                    <TableCell className="font-semibold text-xs">{t.name}</TableCell>
-                    <TableCell className="text-xs">{t.format}</TableCell>
-                    <TableCell>
-                      <Badge variant="outline" className="text-[10px] capitalize">
-                        {t.status}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-xs text-muted-foreground">
-                      {t.start_date || "Current"} to {t.end_date || "Ongoing"}
-                    </TableCell>
-                    <TableCell className="text-right font-bold text-xs">
-                      {t.tournament_teams?.length || 0}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
-        </div>
-      </div>
+      ) : null}
     </AppShell>
   );
 }
