@@ -72,7 +72,8 @@ Deno.serve(async (req) => {
           { role: "user", parts: [{ text: `${instruction}\n\nData:\n${JSON.stringify(data)}` }] },
         ],
         // Thinking tokens count towards this limit, so it is generous.
-        generationConfig: { maxOutputTokens: 4096 },
+        // Low thinking keeps replies quick; the default level can run past the time limit.
+        generationConfig: { maxOutputTokens: 4096, thinkingConfig: { thinkingLevel: "low" } },
       }),
       signal: AbortSignal.timeout(60_000),
     },
