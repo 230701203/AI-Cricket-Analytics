@@ -56,6 +56,14 @@ function bowlingValue(f: Figures, format: Format) {
 const blend = (value: (f: Figures) => number, c: Candidate) =>
   0.6 * value(c.career) + 0.4 * value(c.recent);
 
+/** Batting and bowling worth of a player, as used to rank selections and value auction lots. */
+export function rate(c: Candidate, format: Format) {
+  return {
+    batting: blend((f) => battingValue(f, format), c),
+    bowling: blend((f) => bowlingValue(f, format), c),
+  };
+}
+
 function describe(c: Candidate): string {
   const parts: string[] = [];
   const r = c.recent;
@@ -77,8 +85,7 @@ function describe(c: Candidate): string {
 export function pickXI(candidates: Candidate[], format: Format, locked: string[] = []) {
   const pool: Pick[] = candidates.map((c) => ({
     ...c,
-    batting: blend((f) => battingValue(f, format), c),
-    bowling: blend((f) => bowlingValue(f, format), c),
+    ...rate(c, format),
     reason: describe(c),
   }));
   const xi: Pick[] = [];

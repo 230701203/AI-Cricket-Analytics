@@ -18,6 +18,8 @@ const TASKS: Record<string, string> = {
   chat: "Answer data.question as a cricket coach, using data.history for context. Quote figures only from data.context; if a figure you need is not there, say you do not have it. General coaching, rules and tactics advice is welcome. Politely decline anything that is not about cricket.",
   summary:
     "Write a short match report from this scorecard: the result, how each innings went and the players who made the difference. Do not describe events the scorecard does not show.",
+  auction:
+    "Advise on this practice player auction: the gaps in the squad bought so far and up to five available players to target within the money left, each with a reason from the figures and a sensible top price.",
 };
 
 const SYSTEM =
