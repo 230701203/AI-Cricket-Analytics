@@ -1,326 +1,215 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { useState, useMemo } from "react";
-import {
-  LineChart,
-  Sparkles,
-  Target,
-  Zap,
-  Shield,
-  CheckCircle2,
-  AlertTriangle,
-  Dumbbell,
-  Award,
-  Flame,
-} from "lucide-react";
-import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { toast } from "sonner";
 
 import { AppShell } from "@/views/components/layout/AppShell";
+import { AiAnalysis, useAiAnalysis } from "@/views/components/cricket/AiAnalysis";
+import { FormatTabs, SectionState } from "@/views/components/cricket/Analytics";
+import { NativeSelect } from "@/views/components/cricket/NativeSelect";
 import { Button } from "@/views/components/ui/button";
-import { Badge } from "@/views/components/ui/badge";
-import { Input } from "@/views/components/ui/input";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/views/components/ui/select";
+  deletePlan,
+  dismissalsQuery,
+  peersQuery,
+  savePlan,
+  setProgress,
+  trainingPlansQuery,
+} from "@/models/developmentRepository";
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/views/components/ui/table";
-import { playersQuery, teamsQuery } from "@/models/data";
-import { developmentPlan, impactScore, type DevelopmentInsight } from "@/services/engine";
-import { statsFor, age, fmt, type Player, type Team } from "@/services/cricket";
+  FORMAT_LABELS,
+  phaseStatsQuery,
+  squadQuery,
+  trackedTeamsQuery,
+  type Format,
+  type SquadPlayer,
+} from "@/models/teamRepository";
+import { assess, benchmarks } from "@/services/development";
+import { fmt } from "@/services/cricket";
 
 export const Route = createFileRoute("/_authenticated/development")({
-  head: () => ({
-    meta: [
-      { title: "Player Development & Drills — CrickIQ" },
-      {
-        name: "description",
-        content: "Weakness detection from phase splits and AI-generated tailored training drills.",
-      },
-    ],
-  }),
-  component: PlayerDevelopmentPage,
+  head: () => ({ meta: [{ title: "Player Development — CrickIQ" }] }),
+  component: DevelopmentPage,
 });
 
-function PlayerDevelopmentPage() {
-  const { data: players = [] } = useQuery(playersQuery);
-  const { data: teams = [] } = useQuery(teamsQuery);
+function DevelopmentPage() {
+  const teams = useQuery(trackedTeamsQuery);
+  const [pickedTeam, setTeam] = useState("");
+  const [pickedPlayer, setPlayer] = useState("");
+  const [format, setFormat] = useState<Format>("t20");
 
-  const [selectedPlayerId, setSelectedPlayerId] = useState<string>("player-ind-1");
-  const [teamFilter, setTeamFilter] = useState<string>("all");
-  const [searchQ, setSearchQ] = useState("");
-
-  const selectedPlayer = (players as Player[]).find((p) => p.id === selectedPlayerId) || players[0];
-  const playerTeam = (teams as Team[]).find((t) => t.id === selectedPlayer?.team_id);
-  const s = selectedPlayer ? statsFor(selectedPlayer) : undefined;
-  const imp = selectedPlayer ? impactScore(selectedPlayer) : null;
-
-  const insight: DevelopmentInsight = useMemo(() => {
-    if (!selectedPlayer) {
-      return { strengths: [], weaknesses: [], drills: [], radar: [] };
-    }
-    return developmentPlan(selectedPlayer, selectedPlayer.player_phase_stats || []);
-  }, [selectedPlayer]);
-
-  const filteredPlayers = useMemo(() => {
-    return (players as Player[]).filter((p) => {
-      if (teamFilter !== "all" && p.team_id !== teamFilter) return false;
-      if (searchQ && !p.full_name.toLowerCase().includes(searchQ.toLowerCase())) return false;
-      return true;
-    });
-  }, [players, teamFilter, searchQ]);
+  const teamId = pickedTeam || teams.data?.[0]?.id || "";
+  const squad = useQuery({ ...squadQuery(teamId), enabled: Boolean(teamId) });
+  const players = (squad.data ?? []).filter((p) => p.stats[format]);
+  const player = players.find((p) => p.id === pickedPlayer) ?? players[0];
 
   return (
-    <AppShell
-      title="Player Development & Drill Plans"
-      subtitle="Statistical weakness detection against pace/spin by phase, with high-performance drill regimens."
-    >
-      {/* Player Search and Selector */}
-      <div className="panel p-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <Select value={selectedPlayerId} onValueChange={setSelectedPlayerId}>
-            <SelectTrigger className="h-9 w-64 text-sm font-semibold">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent className="max-h-72">
-              {filteredPlayers.map((p) => (
-                <SelectItem key={p.id} value={p.id}>
-                  {p.full_name} ({p.country} · {p.role})
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          <Select value={teamFilter} onValueChange={setTeamFilter}>
-            <SelectTrigger className="h-9 w-36 text-xs">
-              <SelectValue placeholder="All Teams" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Teams</SelectItem>
-              {(teams as Team[]).map((t) => (
-                <SelectItem key={t.id} value={t.id}>
-                  {t.flag} {t.short_name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        <Input
-          placeholder="Filter player name…"
-          value={searchQ}
-          onChange={(e) => setSearchQ(e.target.value)}
-          className="h-9 text-xs max-w-[200px]"
+    <AppShell title="Player Development" subtitle="Strengths, areas to work on and training plans.">
+      <div className="grid grid-cols-2 gap-3">
+        <NativeSelect
+          label="Team"
+          value={teamId}
+          onChange={(e) => {
+            setTeam(e.target.value);
+            setPlayer("");
+          }}
+          options={(teams.data ?? []).map((t) => ({ value: t.id, label: t.name }))}
+        />
+        <NativeSelect
+          label="Player"
+          value={player?.id ?? ""}
+          onChange={(e) => setPlayer(e.target.value)}
+          options={players.map((p) => ({ value: p.id, label: p.name }))}
         />
       </div>
-
-      {selectedPlayer && (
-        <div className="mt-6 space-y-6">
-          {/* Player Hero Card */}
-          <div className="panel p-6">
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border/50 pb-5">
-              <div className="flex items-center gap-4">
-                <div className="grid size-14 place-items-center rounded-2xl bg-primary/10 text-2xl font-bold text-primary">
-                  {playerTeam?.flag || "🏏"}
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h2 className="font-display text-2xl font-bold">{selectedPlayer.full_name}</h2>
-                    {selectedPlayer.is_captain && <Badge variant="outline">Captain</Badge>}
-                    <Badge variant="secondary" className="capitalize">
-                      {selectedPlayer.role}
-                    </Badge>
-                  </div>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    {selectedPlayer.country} · {selectedPlayer.batting_style}
-                    {selectedPlayer.bowling_style ? ` · ${selectedPlayer.bowling_style}` : ""}
-                    {selectedPlayer.dob ? ` · Age ${age(selectedPlayer.dob)}` : ""}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-6">
-                <div className="text-center">
-                  <span className="text-xs text-muted-foreground">Impact Rating</span>
-                  <p className="font-display text-2xl font-bold text-primary">
-                    ★ {imp?.total.toFixed(1) ?? "-"}
-                  </p>
-                </div>
-                <div className="text-center">
-                  <span className="text-xs text-muted-foreground">T20I Runs / SR</span>
-                  <p className="font-display text-2xl font-bold">
-                    {s?.runs || 0}{" "}
-                    <span className="text-xs font-normal text-muted-foreground">
-                      ({fmt(s?.strike_rate, 1)})
-                    </span>
-                  </p>
-                </div>
-                <div className="text-center">
-                  <span className="text-xs text-muted-foreground">Wickets / Econ</span>
-                  <p className="font-display text-2xl font-bold">
-                    {s?.wickets || 0}{" "}
-                    <span className="text-xs font-normal text-muted-foreground">
-                      ({fmt(s?.economy)})
-                    </span>
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* 5-Axis Metric Chart */}
-            <div className="mt-6 grid gap-6 md:grid-cols-12 items-center">
-              <div className="md:col-span-6 space-y-3">
-                <h3 className="font-display text-base font-semibold">Skill Attribute Profile</h3>
-                <div className="h-56">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={insight.radar} layout="vertical">
-                      <CartesianGrid
-                        strokeDasharray="3 3"
-                        stroke="var(--border)"
-                        horizontal={false}
-                      />
-                      <XAxis
-                        type="number"
-                        domain={[0, 100]}
-                        stroke="var(--muted-foreground)"
-                        fontSize={11}
-                      />
-                      <YAxis
-                        dataKey="metric"
-                        type="category"
-                        stroke="var(--muted-foreground)"
-                        fontSize={11}
-                        width={80}
-                      />
-                      <Tooltip
-                        contentStyle={{
-                          background: "var(--popover)",
-                          border: "1px solid var(--border)",
-                          borderRadius: 8,
-                          color: "var(--popover-foreground)",
-                        }}
-                      />
-                      <Bar dataKey="value" fill="var(--primary)" radius={[0, 4, 4, 0]} />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              </div>
-
-              {/* Strengths & Weaknesses Breakdown */}
-              <div className="md:col-span-6 space-y-4">
-                {/* Strengths */}
-                <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4 space-y-2">
-                  <div className="flex items-center gap-2 text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
-                    <CheckCircle2 className="size-4" /> Detected Strengths & Edges
-                  </div>
-                  <ul className="space-y-1 text-xs text-foreground">
-                    {insight.strengths.map((st, i) => (
-                      <li key={i} className="flex items-start gap-2">
-                        <span className="text-emerald-500 font-bold">•</span>
-                        <span>{st}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                {/* Weaknesses */}
-                <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 space-y-2">
-                  <div className="flex items-center gap-2 text-xs font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider">
-                    <AlertTriangle className="size-4" /> Development Vulnerabilities
-                  </div>
-                  <ul className="space-y-1 text-xs text-foreground">
-                    {insight.weaknesses.map((w, i) => (
-                      <li key={i} className="flex items-start gap-2">
-                        <span className="text-amber-500 font-bold">•</span>
-                        <span>{w}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* AI Tailored Drill Regimen */}
-          <div className="panel p-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-border/50 pb-3">
-              <h3 className="font-display text-lg font-bold flex items-center gap-2">
-                <Dumbbell className="size-5 text-primary" /> AI-Prescribed Training Drill Regimen
-              </h3>
-              <Badge variant="default">Custom Tailored Routine</Badge>
-            </div>
-
-            <div className="grid gap-4 md:grid-cols-2">
-              {insight.drills.map((drill, idx) => (
-                <div
-                  key={idx}
-                  className="rounded-xl border border-primary/30 bg-primary/5 p-4 space-y-2"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase tracking-wider text-primary">
-                      Drill Module #{idx + 1}
-                    </span>
-                    <Badge variant="outline" className="text-[10px]">
-                      High Intensity
-                    </Badge>
-                  </div>
-                  <p className="text-sm font-medium text-foreground leading-relaxed">{drill}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Phase-by-Phase Splits Table */}
-          {selectedPlayer.player_phase_stats && selectedPlayer.player_phase_stats.length > 0 && (
-            <div className="panel p-6">
-              <h3 className="font-display text-lg font-bold mb-4">
-                Phase-by-Phase Performance Splits
-              </h3>
-              <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Phase</TableHead>
-                      <TableHead>Versus</TableHead>
-                      <TableHead className="text-right">Runs</TableHead>
-                      <TableHead className="text-right">Balls</TableHead>
-                      <TableHead className="text-right">Strike Rate</TableHead>
-                      <TableHead className="text-right">Dismissals</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {selectedPlayer.player_phase_stats.map((stat, i) => (
-                      <TableRow key={i}>
-                        <TableCell className="font-semibold capitalize">{stat.phase}</TableCell>
-                        <TableCell className="capitalize">{stat.vs_type}</TableCell>
-                        <TableCell className="text-right font-medium">{stat.runs}</TableCell>
-                        <TableCell className="text-right text-muted-foreground">
-                          {stat.balls}
-                        </TableCell>
-                        <TableCell className="text-right font-mono font-bold text-primary">
-                          {stat.strike_rate.toFixed(1)}
-                        </TableCell>
-                        <TableCell className="text-right text-muted-foreground">
-                          {stat.dismissals}
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-            </div>
-          )}
-        </div>
-      )}
+      <div className="mt-3">
+        <FormatTabs value={format} onChange={setFormat} />
+      </div>
+      <SectionState query={squad} empty={players.length === 0} />
+      {player ? <Report key={`${player.id}${format}`} player={player} format={format} /> : null}
     </AppShell>
+  );
+}
+
+function Report({ player, format }: { player: SquadPlayer; format: Format }) {
+  const queryClient = useQueryClient();
+  const peers = useQuery(peersQuery(format));
+  const phases = useQuery(phaseStatsQuery(player.id));
+  const dismissals = useQuery(dismissalsQuery(player.id, format));
+  const plans = useQuery(trainingPlansQuery(player.id));
+  const analysis = useAiAnalysis("training");
+
+  const action = useMutation({
+    mutationFn: (run: () => Promise<void>) => run(),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["development", "plans", player.id] }),
+    onError: (e) => toast.error(e.message),
+  });
+
+  const stats = player.stats[format]!;
+  const formatPhases = (phases.data ?? []).filter((p) => p.format === format);
+  const result = assess(stats, benchmarks(peers.data ?? []), formatPhases);
+  const ready = peers.data && phases.data && dismissals.data;
+
+  return (
+    <>
+      <section className="panel mt-4 p-4 text-sm">
+        <h2 className="font-display text-lg font-semibold">{player.name}</h2>
+        <p className="capitalize text-muted-foreground">
+          {player.role} · {stats.matches} matches
+        </p>
+        <p className="mt-2">
+          Batting: {stats.runs} runs, average {fmt(stats.batting_avg, 1)}, strike rate{" "}
+          {fmt(stats.strike_rate, 1)}
+        </p>
+        <p>
+          Bowling: {stats.wickets} wickets, economy {fmt(stats.economy)}
+        </p>
+        {dismissals.data?.length ? (
+          <p>Dismissals: {dismissals.data.map(([kind, n]) => `${kind} ${n}`).join(", ")}</p>
+        ) : null}
+        <SectionState query={peers} empty={false} />
+        <SectionState query={phases} empty={false} />
+        <SectionState query={dismissals} empty={false} />
+      </section>
+
+      {ready
+        ? (
+            [
+              ["Strengths", result.strengths],
+              ["To work on", result.improve],
+            ] as const
+          ).map(([title, items]) => (
+            <section key={title} className="panel mt-4 p-4 text-sm">
+              <h2 className="font-display text-lg font-semibold">{title}</h2>
+              {items.length === 0 ? (
+                <p className="text-muted-foreground">
+                  Nothing stands out by 10% or more on these figures.
+                </p>
+              ) : (
+                <ul className="list-disc pl-5">
+                  {items.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          ))
+        : null}
+
+      <AiAnalysis
+        analysis={analysis}
+        data={
+          ready
+            ? {
+                player: player.name,
+                role: player.role,
+                format: FORMAT_LABELS[format],
+                figures: stats,
+                phases: formatPhases,
+                dismissals: Object.fromEntries(dismissals.data),
+                ...result,
+              }
+            : null
+        }
+      />
+      {analysis.data ? (
+        <Button
+          className="mt-3"
+          disabled={action.isPending}
+          onClick={() =>
+            action.mutate(async () => {
+              await savePlan({
+                player_id: player.id,
+                plan: { format, text: analysis.data.text, model: analysis.data.model },
+              });
+              toast.success("Plan saved");
+            })
+          }
+        >
+          Save this plan
+        </Button>
+      ) : null}
+
+      <section className="panel mt-4 p-4 text-sm">
+        <h2 className="font-display text-lg font-semibold">Saved plans</h2>
+        <SectionState query={plans} empty={false} />
+        {plans.data?.length === 0 ? (
+          <p className="text-muted-foreground">None for this player yet.</p>
+        ) : null}
+        {plans.data?.map((p) => {
+          const plan = p.plan as { text?: string; format?: Format };
+          return (
+            <details key={p.id} className="border-b border-border/60 py-3">
+              <summary className="cursor-pointer font-medium">
+                {new Date(p.created_at).toLocaleDateString()} ·{" "}
+                {plan.format ? FORMAT_LABELS[plan.format] : ""} · {p.progress}% done
+              </summary>
+              <p className="mt-2 whitespace-pre-wrap">{plan.text}</p>
+              <div className="mt-3 flex items-end gap-3">
+                <NativeSelect
+                  label="Progress"
+                  value={String(p.progress)}
+                  disabled={action.isPending}
+                  onChange={(e) => {
+                    const progress = Number(e.target.value);
+                    action.mutate(() => setProgress({ id: p.id, progress }));
+                  }}
+                  options={[0, 25, 50, 75, 100].map((n) => ({ value: String(n), label: `${n}%` }))}
+                />
+                <Button
+                  variant="ghost"
+                  onClick={() => {
+                    if (window.confirm("Delete this plan?")) action.mutate(() => deletePlan(p.id));
+                  }}
+                >
+                  Delete
+                </Button>
+              </div>
+            </details>
+          );
+        })}
+      </section>
+    </>
   );
 }

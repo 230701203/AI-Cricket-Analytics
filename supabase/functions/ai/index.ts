@@ -13,6 +13,8 @@ const TASKS: Record<string, string> = {
     "Analyse the match-up between the two teams: what the figures say about each side, the opposition players to plan for, and three tactical suggestions for the first team.",
   pitch:
     "Assess the pitch from the ground's record and the observed conditions: how it is likely to play, what to do at the toss, and which kind of players it should suit.",
+  training:
+    "Write a four-week training plan for this player based on the figures: two or three priorities, specific drills for each with how often to do them, and one measurable target per priority. Suit the plan to the format and role.",
 };
 
 const SYSTEM =
