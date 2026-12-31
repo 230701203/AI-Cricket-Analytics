@@ -1,6 +1,6 @@
 /** Current matches, served by the `live` Edge Function. */
 import { queryOptions } from "@tanstack/react-query";
-import { FunctionRegion, FunctionsHttpError } from "@supabase/supabase-js";
+import { FunctionsHttpError } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase/client";
 import type { LiveMatch } from "../../supabase/functions/live/matches";
 
@@ -11,11 +11,7 @@ export const liveMatchesQuery = queryOptions({
       matches: LiveMatch[];
       fetchedAt: string | null;
       error: string | null;
-    }>("live", {
-      body: {},
-      // CricketData reset the connection from the Mumbai region, so run elsewhere.
-      region: FunctionRegion.UsEast1,
-    });
+    }>("live", { body: {} });
     if (res.error) {
       const detail =
         res.error instanceof FunctionsHttpError
