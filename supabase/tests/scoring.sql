@@ -25,4 +25,17 @@ select pg_temp.check('the owner can score, and totals follow the balls',
 delete from public.balls where innings_id = '77777777-0000-0000-0000-000000000007' and ball_number = 2;
 select pg_temp.check('undo lowers the totals',
   (select (runs, extras) = (4, 0) from public.innings where id = '77777777-0000-0000-0000-000000000007'));
+insert into public.auctions (id, name, budget) values ('66666666-0000-0000-0000-000000000006', 'Practice', 10);
+insert into public.auction_players (auction_id, player_id)
+select '66666666-0000-0000-0000-000000000006', id from public.players limit 1;
+do $$ begin
+  insert into public.players (full_name) values ('x');
+exception when others then null; end $$;
+do $$ begin
+  update public.auction_players set is_bought = true, sold_price = 11 where auction_id = '66666666-0000-0000-0000-000000000006';
+  if found then raise exception 'FAILED: overspend was accepted'; end if;
+exception when others then
+  if sqlerrm like 'FAILED%' then raise; end if;
+end $$;
+select pg_temp.check('an overspend is refused', not exists (select 1 from public.auction_players where is_bought));
 rollback;

@@ -4,7 +4,7 @@ import { Button } from "@/views/components/ui/button";
 import { askGemini } from "@/models/insightRepository";
 
 /** A button that asks Gemini to explain the figures on screen. Give it a key per selection. */
-export function useAiAnalysis(task: "matchup" | "pitch" | "training") {
+export function useAiAnalysis(task: "matchup" | "pitch" | "training" | "auction") {
   return useMutation({ mutationFn: (data: unknown) => askGemini(task, data) });
 }
 

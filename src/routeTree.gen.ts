@@ -15,6 +15,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 import { Route as AuthenticatedAnalyticsRouteImport } from './routes/_authenticated/analytics'
 import { Route as AuthenticatedAssistantRouteImport } from './routes/_authenticated/assistant'
+import { Route as AuthenticatedAuctionRouteImport } from './routes/_authenticated/auction'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedDevelopmentRouteImport } from './routes/_authenticated/development'
 import { Route as AuthenticatedOpponentRouteImport } from './routes/_authenticated/opponent'
@@ -53,6 +54,11 @@ const AuthenticatedAnalyticsRoute = AuthenticatedAnalyticsRouteImport.update({
 const AuthenticatedAssistantRoute = AuthenticatedAssistantRouteImport.update({
   id: '/assistant',
   path: '/assistant',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAuctionRoute = AuthenticatedAuctionRouteImport.update({
+  id: '/auction',
+  path: '/auction',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
@@ -116,6 +122,7 @@ export interface FileRoutesByFullPath {
   '/account': typeof AuthenticatedAccountRoute
   '/analytics': typeof AuthenticatedAnalyticsRoute
   '/assistant': typeof AuthenticatedAssistantRoute
+  '/auction': typeof AuthenticatedAuctionRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/development': typeof AuthenticatedDevelopmentRoute
   '/opponent': typeof AuthenticatedOpponentRoute
@@ -133,6 +140,7 @@ export interface FileRoutesByTo {
   '/account': typeof AuthenticatedAccountRoute
   '/analytics': typeof AuthenticatedAnalyticsRoute
   '/assistant': typeof AuthenticatedAssistantRoute
+  '/auction': typeof AuthenticatedAuctionRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/development': typeof AuthenticatedDevelopmentRoute
   '/opponent': typeof AuthenticatedOpponentRoute
@@ -152,6 +160,7 @@ export interface FileRoutesById {
   '/_authenticated/account': typeof AuthenticatedAccountRoute
   '/_authenticated/analytics': typeof AuthenticatedAnalyticsRoute
   '/_authenticated/assistant': typeof AuthenticatedAssistantRoute
+  '/_authenticated/auction': typeof AuthenticatedAuctionRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/development': typeof AuthenticatedDevelopmentRoute
   '/_authenticated/opponent': typeof AuthenticatedOpponentRoute
@@ -171,6 +180,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/analytics'
     | '/assistant'
+    | '/auction'
     | '/dashboard'
     | '/development'
     | '/opponent'
@@ -188,6 +198,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/analytics'
     | '/assistant'
+    | '/auction'
     | '/dashboard'
     | '/development'
     | '/opponent'
@@ -206,6 +217,7 @@ export interface FileRouteTypes {
     | '/_authenticated/account'
     | '/_authenticated/analytics'
     | '/_authenticated/assistant'
+    | '/_authenticated/auction'
     | '/_authenticated/dashboard'
     | '/_authenticated/development'
     | '/_authenticated/opponent'
@@ -266,6 +278,13 @@ declare module '@tanstack/react-router' {
       path: '/assistant'
       fullPath: '/assistant'
       preLoaderRoute: typeof AuthenticatedAssistantRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/auction': {
+      id: '/_authenticated/auction'
+      path: '/auction'
+      fullPath: '/auction'
+      preLoaderRoute: typeof AuthenticatedAuctionRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/dashboard': {
@@ -345,6 +364,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAccountRoute: typeof AuthenticatedAccountRoute
   AuthenticatedAnalyticsRoute: typeof AuthenticatedAnalyticsRoute
   AuthenticatedAssistantRoute: typeof AuthenticatedAssistantRoute
+  AuthenticatedAuctionRoute: typeof AuthenticatedAuctionRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedDevelopmentRoute: typeof AuthenticatedDevelopmentRoute
   AuthenticatedOpponentRoute: typeof AuthenticatedOpponentRoute
@@ -361,6 +381,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAccountRoute: AuthenticatedAccountRoute,
   AuthenticatedAnalyticsRoute: AuthenticatedAnalyticsRoute,
   AuthenticatedAssistantRoute: AuthenticatedAssistantRoute,
+  AuthenticatedAuctionRoute: AuthenticatedAuctionRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedDevelopmentRoute: AuthenticatedDevelopmentRoute,
   AuthenticatedOpponentRoute: AuthenticatedOpponentRoute,

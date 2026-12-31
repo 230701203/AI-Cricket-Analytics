@@ -59,7 +59,7 @@ export function venueResultsQuery(venueId: string, format: Format) {
 
 /** Asks the `ai` Edge Function, which holds the Gemini key. */
 export async function askGemini(
-  task: "matchup" | "pitch" | "training" | "chat" | "summary",
+  task: "matchup" | "pitch" | "training" | "chat" | "summary" | "auction",
   data: unknown,
 ) {
   const res = await supabase.functions.invoke<{ text: string; model: string }>("ai", {

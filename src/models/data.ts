@@ -33,7 +33,6 @@ export const qk = {
   innings: (matchId: string) => ["innings", matchId, "v200"] as const,
   balls: (inningsId: string) => ["balls", inningsId, "v200"] as const,
   auctions: ["auctions", "v200"] as const,
-  auction: (id: string) => ["auction", id, "v200"] as const,
   pitchReports: ["pitch-reports", "v200"] as const,
   profile: ["profile"] as const,
 };
@@ -172,26 +171,6 @@ export const profileQuery = queryOptions({
   },
   staleTime: 60_000,
 });
-
-export function auctionQuery(id: string) {
-  return queryOptions({
-    queryKey: qk.auction(id),
-    queryFn: async (): Promise<Auction | null> => {
-      try {
-        const { data, error } = await supabase
-          .from("auctions")
-          .select("*, auction_players(*, players(*, player_stats(*)))")
-          .eq("id", id)
-          .maybeSingle();
-        if (!error && data) return data as unknown as Auction;
-      } catch {
-        // Fall back
-      }
-      const auctions = getLocal<Auction[]>(LS_KEYS.auctions, INITIAL_AUCTIONS);
-      return auctions.find((a) => a.id === id) || null;
-    },
-  });
-}
 
 /* ------------------------------------------------------------------ */
 /* CRUD Mutation helpers (Local Storage + Supabase)                    */
