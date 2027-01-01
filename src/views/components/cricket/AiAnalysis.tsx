@@ -1,11 +1,11 @@
 import { useMutation } from "@tanstack/react-query";
 import { Sparkles } from "lucide-react";
 import { Button } from "@/views/components/ui/button";
-import { askGemini } from "@/models/insightRepository";
+import { askAi } from "@/models/insightRepository";
 
-/** A button that asks Gemini to explain the figures on screen. Give it a key per selection. */
+/** A button that asks the AI to explain the figures on screen. Give it a key per selection. */
 export function useAiAnalysis(task: "matchup" | "pitch" | "training" | "auction") {
-  return useMutation({ mutationFn: (data: unknown) => askGemini(task, data) });
+  return useMutation({ mutationFn: (data: unknown) => askAi(task, data) });
 }
 
 export function AiAnalysis({
@@ -22,8 +22,7 @@ export function AiAnalysis({
         <>
           <p className="whitespace-pre-wrap text-sm">{analysis.data.text}</p>
           <p className="text-xs text-muted-foreground">
-            Written by Gemini ({analysis.data.model}) from the figures above. Check it before
-            relying on it.
+            Written by AI from the figures above. Check it before relying on it.
           </p>
         </>
       ) : null}
@@ -34,11 +33,7 @@ export function AiAnalysis({
       ) : null}
       <Button disabled={!data || analysis.isPending} onClick={() => analysis.mutate(data)}>
         <Sparkles className="mr-1.5 size-4" />
-        {analysis.isPending
-          ? "Analysing…"
-          : analysis.data
-            ? "Analyse again"
-            : "Explain with Gemini"}
+        {analysis.isPending ? "Analysing…" : analysis.data ? "Analyse again" : "Explain with AI"}
       </Button>
     </section>
   );

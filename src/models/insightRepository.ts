@@ -1,4 +1,4 @@
-/** Results used for match-up and pitch analysis, the Gemini call, and saved analyses. */
+/** Results used for match-up and pitch analysis, the AI call, and saved analyses. */
 import { queryOptions } from "@tanstack/react-query";
 import { FunctionsHttpError } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase/client";
@@ -57,8 +57,8 @@ export function venueResultsQuery(venueId: string, format: Format) {
   });
 }
 
-/** Asks the `ai` Edge Function, which holds the Gemini key. */
-export async function askGemini(
+/** Asks the `ai` Edge Function, which holds the API key. */
+export async function askAi(
   task: "matchup" | "pitch" | "training" | "chat" | "summary" | "auction",
   data: unknown,
 ) {

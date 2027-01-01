@@ -5,7 +5,7 @@ import { ballsQuery, playerNamesQuery, type MatchDetail } from "@/models/matchRe
 import { scorecard } from "@/services/scoring";
 import { oversFromBalls } from "@/services/cricket";
 
-/** Writes, stores and shows a Gemini summary of a finished match. */
+/** Writes, stores and shows an AI summary of a finished match. */
 export function MatchSummary({ match }: { match: MatchDetail }) {
   const queryClient = useQueryClient();
   const saved = useQuery(summaryQuery(match.id));
@@ -59,7 +59,7 @@ export function MatchSummary({ match }: { match: MatchDetail }) {
         <>
           <p className="whitespace-pre-wrap">{saved.data.content}</p>
           <p className="text-xs text-muted-foreground">
-            Written by Gemini from the scorecard. Check it before sharing.
+            Written by AI from the scorecard. Check it before sharing.
           </p>
         </>
       ) : null}
@@ -69,7 +69,7 @@ export function MatchSummary({ match }: { match: MatchDetail }) {
         </p>
       ) : null}
       <Button disabled={create.isPending || saved.isLoading} onClick={() => create.mutate()}>
-        {create.isPending ? "Writing…" : saved.data ? "Write again" : "Summarise with Gemini"}
+        {create.isPending ? "Writing…" : saved.data ? "Write again" : "Summarise with AI"}
       </Button>
     </section>
   );

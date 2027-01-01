@@ -1,7 +1,7 @@
 # Cricket Genius Hub
 
 Cricket analytics and team management for the men's international sides of India, Australia, England,
-Pakistan and New Zealand: React, TypeScript, Tailwind, Supabase and Google Gemini.
+Pakistan and New Zealand: React, TypeScript, Tailwind, Supabase, with AI analysis.
 
 ## Features
 
@@ -12,7 +12,7 @@ Pakistan and New Zealand: React, TypeScript, Tailwind, Supabase and Google Gemin
 - PDF reports
 - Live scores (see the known limit below)
 
-Statistics are calculated from stored matches. Gemini only explains them.
+Statistics are calculated from stored matches. The AI only explains them.
 
 ## Known limits
 
