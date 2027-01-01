@@ -1,7 +1,7 @@
 /** Conversations with the AI coach, the figures sent with a question, and match summaries. */
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase/client";
-import { askGemini } from "@/models/insightRepository";
+import { askAi } from "@/models/insightRepository";
 import { mentionedPlayers, mentionedTeams } from "@/services/coach";
 
 function unwrap<T>({ data, error }: { data: T; error: { message: string } | null }) {
@@ -99,14 +99,14 @@ async function buildContext(question: string) {
   };
 }
 
-/** Asks Gemini, then stores both sides of the exchange. Returns the conversation id. */
+/** Asks the AI, then stores both sides of the exchange. Returns the conversation id. */
 export async function sendMessage(input: {
   conversationId: string | null;
   question: string;
   history: { role: string; content: string }[];
 }) {
   const context = await buildContext(input.question);
-  const answer = await askGemini("chat", {
+  const answer = await askAi("chat", {
     question: input.question,
     history: input.history.slice(-6).map((m) => ({ ...m, content: m.content.slice(0, 1500) })),
     context,
@@ -157,7 +157,7 @@ export function summaryQuery(matchId: string) {
 }
 
 export async function createSummary(input: { matchId: string; data: unknown }) {
-  const answer = await askGemini("summary", input.data);
+  const answer = await askAi("summary", input.data);
   unwrap(
     await supabase
       .from("match_summaries")

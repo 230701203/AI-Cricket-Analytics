@@ -1,4 +1,4 @@
-// Gemini runs here so the API key never reaches the browser.
+// The language model is called here so the API key never reaches the browser.
 // Secrets: GEMINI_API_KEY (required), GEMINI_MODEL (optional).
 
 const CORS = {
@@ -46,8 +46,9 @@ Deno.serve(async (req) => {
   if (!user.ok) return reply({ error: "Please sign in again." }, 401);
 
   const key = Deno.env.get("GEMINI_API_KEY");
-  if (!key) return reply({ error: "The GEMINI_API_KEY secret has not been added yet." }, 503);
-  const model = Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash";
+  if (!key) return reply({ error: "The AI key has not been set up yet." }, 503);
+  // Fast models first; the second is tried if the first is slow or busy.
+  const models = [Deno.env.get("GEMINI_MODEL") || "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
 
   const raw = await req.text();
   if (raw.length > 30_000) return reply({ error: "Too much data." }, 413);
@@ -61,31 +62,38 @@ Deno.serve(async (req) => {
   const instruction = Object.hasOwn(TASKS, task) ? TASKS[task] : undefined;
   if (!instruction || !data) return reply({ error: "Invalid request." }, 400);
 
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM }] },
-        contents: [
-          { role: "user", parts: [{ text: `${instruction}\n\nData:\n${JSON.stringify(data)}` }] },
-        ],
-        // Thinking tokens count towards this limit, so it is generous.
-        // Low thinking keeps replies quick; the default level can run past the time limit.
-        generationConfig: { maxOutputTokens: 4096, thinkingConfig: { thinkingLevel: "low" } },
-      }),
-      signal: AbortSignal.timeout(60_000),
-    },
-  ).catch(() => null);
+  let res: Response | null = null;
+  for (const model of models) {
+    res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: SYSTEM }] },
+          contents: [
+            { role: "user", parts: [{ text: `${instruction}\n\nData:\n${JSON.stringify(data)}` }] },
+          ],
+          // Thinking tokens count towards this limit, so it is generous.
+          // Low thinking keeps replies quick; the default level can run past the time limit.
+          generationConfig: { maxOutputTokens: 4096, thinkingConfig: { thinkingLevel: "low" } },
+        }),
+        signal: AbortSignal.timeout(25_000),
+      },
+    ).catch(() => null);
+    if (res?.ok) break;
+    console.error("AI model failed", model, res?.status ?? "timeout");
+    // A bad key or request fails the same way on every model.
+    if (res && res.status < 500 && res.status !== 429 && res.status !== 404) break;
+  }
 
-  if (!res) return reply({ error: "Gemini did not respond in time." }, 504);
+  if (!res) return reply({ error: "The AI took too long to answer. Please try again." }, 504);
   if (!res.ok) {
-    console.error("Gemini error", res.status, (await res.text()).slice(0, 500));
+    console.error("AI error", res.status, (await res.text()).slice(0, 500));
     const reason =
       res.status === 429
-        ? "The free Gemini limit has been reached. Try again later."
-        : `Gemini rejected the request (status ${res.status}). Check the key and model name.`;
+        ? "The free AI limit has been reached. Try again later."
+        : `The AI service rejected the request (status ${res.status}).`;
     return reply({ error: reason }, 502);
   }
   const json = await res.json();
@@ -93,6 +101,6 @@ Deno.serve(async (req) => {
     .map((p: { text?: string }) => p.text ?? "")
     .join("")
     .trim();
-  if (!text) return reply({ error: "Gemini returned no text. Try again." }, 502);
-  return reply({ text, model });
+  if (!text) return reply({ error: "The AI returned no text. Try again." }, 502);
+  return reply({ text, model: "ai" });
 });

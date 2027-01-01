@@ -136,7 +136,7 @@ function AssistantPage() {
         </Button>
       </form>
       <p className="mt-2 text-xs text-muted-foreground">
-        Answers come from Gemini and can be wrong. It is given figures only for teams and players
+        Answers are written by AI and can be wrong. It is given figures only for teams and players
         you name.
       </p>
     </AppShell>

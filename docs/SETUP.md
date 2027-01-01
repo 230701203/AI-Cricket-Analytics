@@ -50,10 +50,10 @@ The free plan allows 500 MB. Check the size under **Reports > Database** after t
 
 Match data is from Cricsheet, under the Open Data Commons Attribution License. Keep this credit if you share the data.
 
-## Gemini (AI analysis)
+## AI analysis
 
 1. Create a key at https://aistudio.google.com/apikey.
-2. In Supabase, open Edge Functions, then Secrets, and add `GEMINI_API_KEY`. `GEMINI_MODEL` is optional (default `gemini-3.8-flash`).
+2. In Supabase, open Edge Functions, then Secrets, and add `GEMINI_API_KEY`. `GEMINI_MODEL` is optional (default `gemini-3.5-flash-lite`).
 3. Deploy the functions: `npx supabase functions deploy ai` and `npx supabase functions deploy live`.
 
 Never put the key in `.env` or the repository.
