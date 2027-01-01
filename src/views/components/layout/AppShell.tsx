@@ -10,6 +10,8 @@ import {
   LayoutDashboard,
   LineChart,
   LogOut,
+  Menu,
+  X,
   Radio,
   Shield,
   Sparkles,
@@ -18,7 +20,7 @@ import {
   Trophy,
   Users,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import { useAuthActions } from "@/controllers/useAuthActions";
 import { profileQuery } from "@/models/data";
@@ -59,6 +61,7 @@ export function AppShell({
   const { signOut } = useAuthActions();
   const { data: profile } = useQuery(profileQuery);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const [menuOpen, setMenuOpen] = useState(false);
 
   return (
     <div className="flex min-h-screen">
@@ -117,22 +120,48 @@ export function AppShell({
               {subtitle ? <p className="text-sm text-muted-foreground">{subtitle}</p> : null}
             </div>
             <div className="flex items-center gap-2">
-              <TimeClock />
+              <TimeClock className="hidden sm:flex" />
               {profile ? <Badge variant="secondary">{ROLE_LABELS[profile.role]}</Badge> : null}
               {actions}
+              <Button
+                variant="outline"
+                size="sm"
+                className="lg:hidden"
+                aria-expanded={menuOpen}
+                aria-controls="mobile-menu"
+                onClick={() => setMenuOpen(!menuOpen)}
+              >
+                {menuOpen ? <X className="size-4" /> : <Menu className="size-4" />} Menu
+              </Button>
             </div>
           </div>
-          <div className="flex gap-1.5 overflow-x-auto border-t border-border/60 px-3 py-2 lg:hidden">
-            {NAV.map((item) => (
-              <Link
-                key={item.to}
-                to={item.to}
-                className="whitespace-nowrap rounded-md px-3 py-1.5 text-xs text-muted-foreground hover:bg-secondary transition-transform duration-200 hover:scale-105"
-              >
-                {item.label}
-              </Link>
-            ))}
-          </div>
+          {menuOpen ? (
+            <nav
+              id="mobile-menu"
+              className="max-h-[70vh] overflow-y-auto border-t border-border/60 p-3 lg:hidden"
+            >
+              <div className="grid grid-cols-2 gap-1.5">
+                {NAV.map((item) => (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    onClick={() => setMenuOpen(false)}
+                    className={`flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm ${
+                      pathname === item.to || pathname.startsWith(`${item.to}/`)
+                        ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                        : "text-muted-foreground"
+                    }`}
+                  >
+                    <item.icon className="size-4 shrink-0" />
+                    {item.label}
+                  </Link>
+                ))}
+              </div>
+              <Button variant="outline" size="sm" className="mt-3 w-full" onClick={signOut}>
+                <LogOut className="size-4" /> Sign out
+              </Button>
+            </nav>
+          ) : null}
         </header>
         <main className="px-5 pt-6 pb-28">{children}</main>
       </div>
