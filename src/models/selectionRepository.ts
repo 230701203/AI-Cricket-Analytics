@@ -1,7 +1,7 @@
 /** Candidates for selection, and saving a chosen XI against one of your fixtures. */
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase/client";
-import type { Candidate, Figures, Format } from "@/services/selection";
+import type { Candidate, Figures, Format, MatchLine } from "@/services/selection";
 
 function unwrap<T>({ data, error }: { data: T; error: { message: string } | null }) {
   if (error) throw new Error(error.message);
@@ -59,6 +59,47 @@ export function candidatesQuery(teamId: string, format: Format) {
           },
         ];
       });
+    },
+    staleTime: 5 * 60_000,
+  });
+}
+
+/**
+ * These players' match figures against one opponent or at one ground, over three years.
+ * Read in pages because a whole squad can pass 1,000 rows.
+ */
+export function contextQuery(
+  playerIds: string[],
+  format: Format,
+  filter: { opponentId: string } | { venueId: string },
+) {
+  return queryOptions({
+    queryKey: ["selection", "context", playerIds, format, filter],
+    queryFn: async (): Promise<MatchLine[]> => {
+      const since = new Date();
+      since.setFullYear(since.getFullYear() - 3);
+      const all: MatchLine[] = [];
+      for (let from = 0; ; from += 1000) {
+        let query = supabase
+          .from("player_match_stats")
+          .select(
+            "player_id, match_id, batted, runs, balls_faced, balls_bowled, runs_conceded, wickets, matches!inner(id)",
+          )
+          .in("player_id", playerIds)
+          .eq("matches.format", format)
+          .neq("matches.source", "manual")
+          .gte("matches.scheduled_at", since.toISOString());
+        query =
+          "venueId" in filter
+            ? query.eq("matches.venue_id", filter.venueId)
+            : query.or(
+                `home_team_id.eq.${filter.opponentId},away_team_id.eq.${filter.opponentId}`,
+                { referencedTable: "matches" },
+              );
+        const rows = unwrap(await query.order("id").range(from, from + 999))!;
+        all.push(...rows);
+        if (rows.length < 1000) return all;
+      }
     },
     staleTime: 5 * 60_000,
   });
