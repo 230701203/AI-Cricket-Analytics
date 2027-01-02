@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { CalendarDays, Target, Trophy, Users, Bot, Swords } from "lucide-react";
+import { CalendarDays, Target, Trophy, Users, Bot, Swords, BarChart3 } from "lucide-react";
 
 import { AppShell } from "@/views/components/layout/AppShell";
 import { StatCard } from "@/views/components/cricket/StatCard";
@@ -15,12 +15,30 @@ import { profileQuery } from "@/models/data";
 import { leadersQuery, overviewQuery, recentResultsQuery } from "@/models/analyticsRepository";
 import type { Format } from "@/models/teamRepository";
 
-const QUICK = [
-  { to: "/selection", icon: Target, label: "Pick a Playing XI", hint: "Rated on performance" },
-  { to: "/matches", icon: CalendarDays, label: "Score a match", hint: "Ball by ball" },
-  { to: "/opponent", icon: Swords, label: "Study an opponent", hint: "Form and head to head" },
-  { to: "/assistant", icon: Bot, label: "Ask the AI coach", hint: "Tactics and training" },
-] as const;
+const XI = { to: "/selection", icon: Target, label: "Pick a Playing XI", hint: "Rated on form" };
+const SCORE = { to: "/matches", icon: CalendarDays, label: "Score a match", hint: "Ball by ball" };
+const STUDY = { to: "/opponent", icon: Swords, label: "Study an opponent", hint: "Head to head" };
+const COACH = {
+  to: "/assistant",
+  icon: Bot,
+  label: "Ask the AI coach",
+  hint: "Tactics and drills",
+};
+const SQUADS = { to: "/teams", icon: Users, label: "Browse players", hint: "Records and form" };
+const STATS = {
+  to: "/analytics",
+  icon: BarChart3,
+  label: "See the leaders",
+  hint: "Runs, wickets",
+};
+
+/** The four shortcuts that suit each kind of account. */
+const quickFor = (role?: string) =>
+  role === "guest"
+    ? [SQUADS, STATS, XI, STUDY]
+    : role === "player"
+      ? [COACH, SCORE, SQUADS, STATS]
+      : [XI, SCORE, STUDY, COACH];
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
@@ -51,7 +69,7 @@ function Dashboard() {
       subtitle="India, Australia, England, Pakistan and New Zealand over the last three years."
     >
       <nav aria-label="Quick actions" className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {QUICK.map((q) => (
+        {quickFor(profile?.role).map((q) => (
           <Link key={q.to} to={q.to} className="panel flex flex-col gap-2 p-4 hover:border-primary">
             <q.icon className="size-6 text-primary" />
             <span className="font-semibold leading-tight">{q.label}</span>

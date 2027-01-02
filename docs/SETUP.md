@@ -14,13 +14,20 @@ Use a **new** Supabase project (free plan). Do not reuse the old Lovable one: th
 
 ## Roles
 
-New accounts are always `player`. To change one, run in the SQL Editor:
+People sign up as `coach` or `player`, or enter as a `guest`. A guest can look around but cannot
+save or use the AI features.
+
+**Switch on guest access:** in Supabase, open **Authentication > Sign In / Providers** and turn on
+**Allow anonymous sign-ins**.
+
+Coach and player accounts see only their own saved work. To give someone another role, run in the
+SQL Editor:
 
 ```sql
 select public.admin_set_role('you@example.com', 'management', 'My Academy');
 ```
 
-Roles: `management`, `coach`, `analyst`, `player`. The third argument (optional) puts the user in an
+Roles: `management`, `coach`, `analyst`, `player`, `guest`. The third argument (optional) puts the user in an
 organisation. Management can read, but not change, the work of others in the same organisation.
 
 ## Testing the database rules

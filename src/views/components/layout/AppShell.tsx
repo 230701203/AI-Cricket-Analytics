@@ -156,7 +156,7 @@ export function AppShell({
               </p>
             </div>
           </div>
-          <Button variant="outline" size="sm" className="mt-3 w-full" onClick={signOut}>
+          <Button variant="outline" size="sm" className="mt-3 w-full" onClick={() => signOut()}>
             <LogOut className="size-4" /> Sign out
           </Button>
         </div>
@@ -176,7 +176,17 @@ export function AppShell({
             </div>
           </div>
         </header>
-        <main className="mx-auto max-w-6xl px-4 pt-5 pb-28 sm:px-6">{children}</main>
+        <main className="mx-auto max-w-6xl px-4 pt-5 pb-28 sm:px-6">
+          {profile?.isGuest ? (
+            <div className="panel mb-4 flex items-center justify-between gap-3 p-3 text-sm">
+              <p>You are exploring as a guest. Nothing is saved.</p>
+              <Button size="sm" className="shrink-0" onClick={() => signOut("signup")}>
+                Sign up
+              </Button>
+            </div>
+          ) : null}
+          {children}
+        </main>
       </div>
 
       {menuOpen ? (
@@ -204,7 +214,7 @@ export function AppShell({
           <nav aria-label="All pages">
             <NavGroups isActive={isActive} onPick={() => setMenuOpen(false)} columns />
           </nav>
-          <Button variant="outline" className="w-full" onClick={signOut}>
+          <Button variant="outline" className="w-full" onClick={() => signOut()}>
             <LogOut className="size-4" /> Sign out
           </Button>
         </div>

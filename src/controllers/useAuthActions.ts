@@ -3,7 +3,12 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 
-import { createAccount, signInWithPassword, signOutUser } from "@/models/authRepository";
+import {
+  createAccount,
+  signInAsGuest,
+  signInWithPassword,
+  signOutUser,
+} from "@/models/authRepository";
 import { signInSchema, signUpSchema, type SignUpInput } from "@/models/authSchemas";
 
 const message = (e: unknown) => (e instanceof Error ? e.message : "Something went wrong");
@@ -51,16 +56,35 @@ export function useAuthActions() {
     }
   }
 
-  async function signOut() {
+  async function enterAsGuest(): Promise<boolean> {
+    setLoading(true);
+    try {
+      queryClient.clear();
+      await signInAsGuest();
+      return true;
+    } catch (e) {
+      toast.error(
+        /anonymous/i.test(message(e)) ? "Guest access is not switched on yet." : message(e),
+      );
+      return false;
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  /** `next` is where on the sign-in page to land, for example "signup". */
+  async function signOut(next?: "signup") {
     try {
       await queryClient.cancelQueries();
       await signOutUser();
       queryClient.clear();
+      // Kept outside the URL: the sign-in guard's own redirect can replace the address.
+      if (next) sessionStorage.setItem("auth-tab", next);
       await navigate({ to: "/auth", replace: true });
     } catch (e) {
       toast.error(message(e));
     }
   }
 
-  return { loading, signIn, signUp, signOut };
+  return { loading, signIn, signUp, enterAsGuest, signOut };
 }

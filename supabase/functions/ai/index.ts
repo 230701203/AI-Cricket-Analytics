@@ -44,6 +44,10 @@ Deno.serve(async (req) => {
     },
   });
   if (!user.ok) return reply({ error: "Please sign in again." }, 401);
+  // Guests would otherwise spend the shared AI allowance without an account.
+  if ((await user.json()).is_anonymous) {
+    return reply({ error: "Create a free account to use the AI features." }, 403);
+  }
 
   const key = Deno.env.get("GEMINI_API_KEY");
   if (!key) return reply({ error: "The AI key has not been set up yet." }, 503);

@@ -2,6 +2,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { useAccount } from "@/controllers/useAccount";
+import { useAuthActions } from "@/controllers/useAuthActions";
+import type { Details, ProfileInput } from "@/models/authSchemas";
+import type { AppRole } from "@/models/cricket";
+import { ProfileFields } from "@/views/components/auth/ProfileFields";
 import { ROLE_LABELS } from "@/services/cricket";
 import { AppShell } from "@/views/components/layout/AppShell";
 import { Button } from "@/views/components/ui/button";
@@ -15,6 +19,7 @@ export const Route = createFileRoute("/_authenticated/account")({
 
 function AccountPage() {
   const { profile, saveProfile, changePassword } = useAccount();
+  const { signOut } = useAuthActions();
   const [password, setPassword] = useState("");
   const user = profile.data;
 
@@ -24,35 +29,30 @@ function AccountPage() {
       {profile.isError ? (
         <p className="text-sm text-destructive">Could not load your profile. Try again shortly.</p>
       ) : null}
-      {user ? (
+      {user?.isGuest ? (
+        <div className="panel max-w-md space-y-3 p-5">
+          <p className="font-semibold">You are using a guest pass</p>
+          <p className="text-sm text-muted-foreground">
+            Create a free account to save your work and use the AI features.
+          </p>
+          <Button onClick={() => signOut("signup")}>Create account</Button>
+        </div>
+      ) : null}
+      {user && !user.isGuest ? (
         <div className="grid max-w-3xl gap-6 md:grid-cols-2">
-          <form
+          <DetailsForm
             key={user.id}
-            className="panel space-y-4 p-5"
-            onSubmit={(e) => {
-              e.preventDefault();
-              const form = new FormData(e.currentTarget);
-              saveProfile.mutate({
-                fullName: String(form.get("fullName")),
-                organization: String(form.get("organization")),
-              });
+            email={user.email}
+            role={user.role}
+            initial={{
+              ...user.details,
+              fullName: user.full_name,
+              organization: user.organization,
+              role: user.role === "coach" || user.role === "player" ? user.role : "",
             }}
-          >
-            <p className="text-sm text-muted-foreground">
-              {user.email} · {ROLE_LABELS[user.role]} (set by an administrator)
-            </p>
-            <div className="space-y-2">
-              <Label htmlFor="fullName">Full name</Label>
-              <Input id="fullName" name="fullName" required defaultValue={user.full_name} />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="organization">Team / organisation</Label>
-              <Input id="organization" name="organization" defaultValue={user.organization} />
-            </div>
-            <Button type="submit" disabled={saveProfile.isPending}>
-              {saveProfile.isPending ? "Saving…" : "Save profile"}
-            </Button>
-          </form>
+            saving={saveProfile.isPending}
+            onSave={(values) => saveProfile.mutate(values)}
+          />
 
           <form
             className="panel space-y-4 p-5"
@@ -80,5 +80,40 @@ function AccountPage() {
         </div>
       ) : null}
     </AppShell>
+  );
+}
+
+function DetailsForm({
+  email,
+  role,
+  initial,
+  saving,
+  onSave,
+}: {
+  email: string;
+  role: AppRole;
+  initial: Details;
+  saving: boolean;
+  onSave: (values: ProfileInput) => void;
+}) {
+  const [details, setDetails] = useState(initial);
+  const fixedRole = role !== "coach" && role !== "player";
+  return (
+    <form
+      className="panel space-y-4 p-5"
+      onSubmit={(e) => {
+        e.preventDefault();
+        onSave(details as ProfileInput);
+      }}
+    >
+      <p className="text-sm text-muted-foreground">
+        {email} · {ROLE_LABELS[role]}
+        {fixedRole ? " (set by an administrator)" : ""}
+      </p>
+      <ProfileFields value={details} onChange={setDetails} />
+      <Button type="submit" disabled={saving}>
+        {saving ? "Saving…" : "Save profile"}
+      </Button>
+    </form>
   );
 }
