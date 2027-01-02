@@ -19,6 +19,7 @@ import { Route as AuthenticatedAuctionRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedDevelopmentRouteImport } from './routes/_authenticated/development'
 import { Route as AuthenticatedLiveRouteImport } from './routes/_authenticated/live'
+import { Route as AuthenticatedMyGameRouteImport } from './routes/_authenticated/my-game'
 import { Route as AuthenticatedOpponentRouteImport } from './routes/_authenticated/opponent'
 import { Route as AuthenticatedPitchRouteImport } from './routes/_authenticated/pitch'
 import { Route as AuthenticatedReportsRouteImport } from './routes/_authenticated/reports'
@@ -78,6 +79,11 @@ const AuthenticatedLiveRoute = AuthenticatedLiveRouteImport.update({
   path: '/live',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedMyGameRoute = AuthenticatedMyGameRouteImport.update({
+  id: '/my-game',
+  path: '/my-game',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedOpponentRoute = AuthenticatedOpponentRouteImport.update({
   id: '/opponent',
   path: '/opponent',
@@ -132,6 +138,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/development': typeof AuthenticatedDevelopmentRoute
   '/live': typeof AuthenticatedLiveRoute
+  '/my-game': typeof AuthenticatedMyGameRoute
   '/opponent': typeof AuthenticatedOpponentRoute
   '/pitch': typeof AuthenticatedPitchRoute
   '/reports': typeof AuthenticatedReportsRoute
@@ -151,6 +158,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/development': typeof AuthenticatedDevelopmentRoute
   '/live': typeof AuthenticatedLiveRoute
+  '/my-game': typeof AuthenticatedMyGameRoute
   '/opponent': typeof AuthenticatedOpponentRoute
   '/pitch': typeof AuthenticatedPitchRoute
   '/reports': typeof AuthenticatedReportsRoute
@@ -172,6 +180,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/development': typeof AuthenticatedDevelopmentRoute
   '/_authenticated/live': typeof AuthenticatedLiveRoute
+  '/_authenticated/my-game': typeof AuthenticatedMyGameRoute
   '/_authenticated/opponent': typeof AuthenticatedOpponentRoute
   '/_authenticated/pitch': typeof AuthenticatedPitchRoute
   '/_authenticated/reports': typeof AuthenticatedReportsRoute
@@ -193,6 +202,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/development'
     | '/live'
+    | '/my-game'
     | '/opponent'
     | '/pitch'
     | '/reports'
@@ -212,6 +222,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/development'
     | '/live'
+    | '/my-game'
     | '/opponent'
     | '/pitch'
     | '/reports'
@@ -232,6 +243,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/_authenticated/development'
     | '/_authenticated/live'
+    | '/_authenticated/my-game'
     | '/_authenticated/opponent'
     | '/_authenticated/pitch'
     | '/_authenticated/reports'
@@ -320,6 +332,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedLiveRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/my-game': {
+      id: '/_authenticated/my-game'
+      path: '/my-game'
+      fullPath: '/my-game'
+      preLoaderRoute: typeof AuthenticatedMyGameRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/opponent': {
       id: '/_authenticated/opponent'
       path: '/opponent'
@@ -387,6 +406,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedDevelopmentRoute: typeof AuthenticatedDevelopmentRoute
   AuthenticatedLiveRoute: typeof AuthenticatedLiveRoute
+  AuthenticatedMyGameRoute: typeof AuthenticatedMyGameRoute
   AuthenticatedOpponentRoute: typeof AuthenticatedOpponentRoute
   AuthenticatedPitchRoute: typeof AuthenticatedPitchRoute
   AuthenticatedReportsRoute: typeof AuthenticatedReportsRoute
@@ -405,6 +425,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedDevelopmentRoute: AuthenticatedDevelopmentRoute,
   AuthenticatedLiveRoute: AuthenticatedLiveRoute,
+  AuthenticatedMyGameRoute: AuthenticatedMyGameRoute,
   AuthenticatedOpponentRoute: AuthenticatedOpponentRoute,
   AuthenticatedPitchRoute: AuthenticatedPitchRoute,
   AuthenticatedReportsRoute: AuthenticatedReportsRoute,

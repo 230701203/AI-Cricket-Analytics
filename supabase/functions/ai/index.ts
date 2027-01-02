@@ -18,6 +18,8 @@ const TASKS: Record<string, string> = {
   chat: "Answer data.question as a cricket coach, using data.history for context. Quote figures only from data.context; if a figure you need is not there, say you do not have it. General coaching, rules and tactics advice is welcome. Politely decline anything that is not about cricket.",
   summary:
     "Write a short match report from this scorecard: the result, how each innings went and the players who made the difference. Do not describe events the scorecard does not show.",
+  mygame:
+    "Answer data.question as a friendly coach for the grassroots player or team described in data.profile, using their recent matches in data.matches and data.history for context. Make the advice specific to them: mention the details and figures it is based on, and give practical drills or match plans they can do with ordinary equipment. If a detail that matters is missing, say which. Do not diagnose injuries; for pain or injury tell them to see a doctor or physio. Do not give diets, calorie targets or advice to lose or gain weight; refer them to a qualified professional. Politely decline anything that is not about cricket or cricket fitness.",
   auction:
     "Advise on this practice player auction: the gaps in the squad bought so far and up to five available players to target within the money left, each with a reason from the figures and a sensible top price.",
 };
@@ -44,10 +46,7 @@ Deno.serve(async (req) => {
     },
   });
   if (!user.ok) return reply({ error: "Please sign in again." }, 401);
-  // Guests would otherwise spend the shared AI allowance without an account.
-  if ((await user.json()).is_anonymous) {
-    return reply({ error: "Create a free account to use the AI features." }, 403);
-  }
+  const guest = (await user.json()).is_anonymous === true;
 
   const key = Deno.env.get("GEMINI_API_KEY");
   if (!key) return reply({ error: "The AI key has not been set up yet." }, 503);
@@ -65,6 +64,25 @@ Deno.serve(async (req) => {
   }
   const instruction = Object.hasOwn(TASKS, task) ? TASKS[task] : undefined;
   if (!instruction || !data) return reply({ error: "Invalid request." }, 400);
+
+  // Guests get the "My game" coach only, a few questions a day.
+  if (guest) {
+    if (task !== "mygame") {
+      return reply({ error: "Create a free account to use this AI feature." }, 403);
+    }
+    const allowed = await fetch(`${Deno.env.get("SUPABASE_URL")}/rest/v1/rpc/use_guest_ai`, {
+      method: "POST",
+      headers: {
+        apikey: Deno.env.get("SUPABASE_ANON_KEY")!,
+        Authorization: req.headers.get("Authorization")!,
+        "Content-Type": "application/json",
+      },
+      body: "{}",
+    });
+    if (!allowed.ok || (await allowed.json()) !== true) {
+      return reply({ error: "Today's guest questions are used up. Try again tomorrow." }, 429);
+    }
+  }
 
   let res: Response | null = null;
   for (const model of models) {

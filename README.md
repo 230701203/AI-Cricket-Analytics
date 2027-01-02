@@ -5,6 +5,7 @@ Pakistan and New Zealand: React, TypeScript, Tailwind, Supabase, with AI analysi
 
 ## Features
 
+- My game: everyday players and teams record their details and matches and ask an AI coach, as guests if they like
 - Teams and players, dashboard and analytics from imported international matches
 - Your own matches and tournaments with ball-by-ball scoring and points tables
 - Playing XI suggestion, opponent and pitch analysis, results-based win estimate

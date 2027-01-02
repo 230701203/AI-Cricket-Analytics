@@ -59,7 +59,7 @@ export function venueResultsQuery(venueId: string, format: Format) {
 
 /** Asks the `ai` Edge Function, which holds the API key. */
 export async function askAi(
-  task: "matchup" | "pitch" | "training" | "chat" | "summary" | "auction",
+  task: "matchup" | "pitch" | "training" | "chat" | "summary" | "auction" | "mygame",
   data: unknown,
 ) {
   const res = await supabase.functions.invoke<{ text: string; model: string }>("ai", {
