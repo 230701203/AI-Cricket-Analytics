@@ -10,7 +10,7 @@ import { Button } from "@/views/components/ui/button";
 import { profileQuery } from "@/models/data";
 import { candidatesQuery, openFixturesQuery, saveXI } from "@/models/selectionRepository";
 import { trackedTeamsQuery } from "@/models/teamRepository";
-import { pickXI, type Format } from "@/services/selection";
+import { pickXI, type Format, type Pick } from "@/services/selection";
 
 export const Route = createFileRoute("/_authenticated/selection")({
   head: () => ({ meta: [{ title: "Playing XI — CrickIQ" }] }),
@@ -24,6 +24,7 @@ function SelectionPage() {
   const [selected, setSelected] = useState("");
   const [format, setFormat] = useState<Format>("t20");
   const [months, setMonths] = useState("12");
+  const [basis, setBasis] = useState("0.4");
   const [excluded, setExcluded] = useState<string[]>([]);
   const [locked, setLocked] = useState<string[]>([]);
   const [captain, setCaptain] = useState("");
@@ -40,8 +41,10 @@ function SelectionPage() {
   const cutoff = new Date();
   cutoff.setMonth(cutoff.getMonth() - Number(months));
   const recent = (candidates.data ?? []).filter((c) => new Date(c.lastPlayed) >= cutoff);
-  const available = recent.filter((c) => !excluded.includes(c.id));
-  const { xi, bench, warnings } = pickXI(available, format, locked);
+  const { xi, bench, warnings } = pickXI(recent, format, locked, {
+    recentWeight: Number(basis),
+    excluded,
+  });
   const captainId = xi.some((p) => p.id === captain) ? captain : "";
   const fixtureId = fixtures.data?.some((f) => f.id === fixture) ? fixture : "";
 
@@ -98,6 +101,18 @@ function SelectionPage() {
         />
       </div>
       <div className="mt-3">
+        <NativeSelect
+          label="Judge players on"
+          value={basis}
+          onChange={(e) => setBasis(e.target.value)}
+          options={[
+            { value: "0.75", label: "Recent form (last 10 matches)" },
+            { value: "0.4", label: "Balanced" },
+            { value: "0.1", label: "Three-year record" },
+          ]}
+        />
+      </div>
+      <div className="mt-3">
         <FormatTabs
           value={format}
           onChange={(f) => {
@@ -112,6 +127,10 @@ function SelectionPage() {
       {xi.length > 0 ? (
         <section className="panel mt-4 p-4">
           <h2 className="font-display text-lg font-semibold">Suggested XI</h2>
+          <p className="text-xs text-muted-foreground">
+            Chosen on performance, keeping a wicketkeeper and five bowling options. Ratings compare
+            players within this squad and format.
+          </p>
           {warnings.map((w) => (
             <p key={w} role="alert" className="text-sm text-destructive">
               {w}
@@ -120,14 +139,10 @@ function SelectionPage() {
           <ol className="divide-y divide-border/60">
             {xi.map((p, i) => (
               <li key={p.id} className="flex items-start justify-between gap-3 py-3 text-sm">
-                <div>
-                  <p className="font-semibold">
-                    {i + 1}. {p.name}
-                    {p.id === captainId ? " (c)" : ""}
-                  </p>
-                  <p className="text-xs capitalize text-muted-foreground">{p.role}</p>
-                  <p className="text-xs text-muted-foreground">{p.reason}</p>
-                </div>
+                <Performance
+                  player={p}
+                  title={`${i + 1}. ${p.name}${p.id === captainId ? " (c)" : ""}`}
+                />
                 <div className="flex shrink-0 flex-col gap-1">
                   <Button
                     size="xs"
@@ -214,14 +229,11 @@ function SelectionPage() {
 
       {bench.length > 0 ? (
         <section className="panel mt-4 p-4">
-          <h2 className="font-display text-lg font-semibold">Others available</h2>
+          <h2 className="font-display text-lg font-semibold">Others available, by rating</h2>
           <ul className="divide-y divide-border/60">
             {bench.map((p) => (
               <li key={p.id} className="flex items-center justify-between gap-3 py-2 text-sm">
-                <div>
-                  <p>{p.name}</p>
-                  <p className="text-xs capitalize text-muted-foreground">{p.role}</p>
-                </div>
+                <Performance player={p} title={p.name} />
                 <Button size="xs" variant="secondary" onClick={() => setLocked([...locked, p.id])}>
                   Add
                 </Button>
@@ -231,5 +243,27 @@ function SelectionPage() {
         </section>
       ) : null}
     </AppShell>
+  );
+}
+
+function Performance({ player: p, title }: { player: Pick; title: string }) {
+  return (
+    <div className="flex min-w-0 gap-3">
+      <div className="w-10 shrink-0 text-center">
+        <p className="text-xl font-bold text-primary">{p.rating}</p>
+        <p className="text-[10px] text-muted-foreground">rating</p>
+      </div>
+      <div className="min-w-0">
+        <p className="font-semibold">{title}</p>
+        <p className="text-xs text-muted-foreground">
+          <span className="capitalize">{p.role}</span> · bat {p.battingRating} · bowl{" "}
+          {p.bowlingRating}
+          {p.form ? <span className="font-semibold text-primary"> · {p.form}</span> : null}
+          {p.career.matches < 5 ? " · few matches" : ""}
+        </p>
+        <p className="text-xs text-muted-foreground">{p.recentLine}</p>
+        <p className="text-xs text-muted-foreground">{p.careerLine}</p>
+      </div>
+    </div>
   );
 }
