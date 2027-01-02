@@ -104,7 +104,17 @@ select pg_temp.check('guests cannot become coaches',
   (select role from public.user_roles where user_id = auth.uid()) = 'guest');
 select pg_temp.check('nobody can make themselves management',
   pg_temp.denied($q$update public.user_roles set role = 'management'$q$));
+select pg_temp.check('guests can save their own game',
+  not pg_temp.denied($q$insert into public.game_profiles (name) values ('Ravi')$q$)
+  and not pg_temp.denied($q$insert into public.game_matches (played_on, runs) values (current_date, 20)$q$));
+select pg_temp.check('guest questions stop at ten a day',
+  (select count(*) filter (where public.use_guest_ai()) from generate_series(1, 12)) = 10);
+select pg_temp.check('guests cannot reset their count',
+  pg_temp.denied('delete from public.guest_ai_usage'));
 select set_config('request.jwt.claims', '', false);
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', false);
+select pg_temp.check('game details are private',
+  (select count(*) from public.game_profiles) = 0 and (select count(*) from public.game_matches) = 0);
 
 reset role;
 set role anon;

@@ -1,7 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { CalendarDays, Target, Trophy, Users, Bot, Swords, BarChart3 } from "lucide-react";
+import {
+  CalendarDays,
+  Target,
+  Trophy,
+  Users,
+  Bot,
+  Swords,
+  BarChart3,
+  UserRound,
+} from "lucide-react";
 
 import { AppShell } from "@/views/components/layout/AppShell";
 import { StatCard } from "@/views/components/cricket/StatCard";
@@ -24,6 +33,7 @@ const COACH = {
   label: "Ask the AI coach",
   hint: "Tactics and drills",
 };
+const MINE = { to: "/my-game", icon: UserRound, label: "My game", hint: "Ask your coach" };
 const SQUADS = { to: "/teams", icon: Users, label: "Browse players", hint: "Records and form" };
 const STATS = {
   to: "/analytics",
@@ -35,9 +45,9 @@ const STATS = {
 /** The four shortcuts that suit each kind of account. */
 const quickFor = (role?: string) =>
   role === "guest"
-    ? [SQUADS, STATS, XI, STUDY]
+    ? [MINE, SQUADS, STATS, XI]
     : role === "player"
-      ? [COACH, SCORE, SQUADS, STATS]
+      ? [MINE, SCORE, SQUADS, STATS]
       : [XI, SCORE, STUDY, COACH];
 
 export const Route = createFileRoute("/_authenticated/dashboard")({

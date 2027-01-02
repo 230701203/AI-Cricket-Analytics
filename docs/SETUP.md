@@ -14,8 +14,9 @@ Use a **new** Supabase project (free plan). Do not reuse the old Lovable one: th
 
 ## Roles
 
-People sign up as `coach` or `player`, or enter as a `guest`. A guest can look around but cannot
-save or use the AI features.
+People sign up as `coach` or `player`, or enter as a `guest`. A guest can look around, keep
+their own details and matches under **My game**, and ask its coach up to 10 questions a day (200 a day
+for all guests together). Guests cannot save anything else or use the other AI features.
 
 **Switch on guest access:** in Supabase, open **Authentication > Sign In / Providers** and turn on
 **Allow anonymous sign-ins**.

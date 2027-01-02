@@ -176,7 +176,7 @@ function AuthPage() {
               Continue as guest
             </Button>
             <p className="mt-2 text-center text-xs text-muted-foreground">
-              No sign-up. You can explore, but not save or use AI features.
+              For players and teams: no sign-up. Save your own game and ask the coach.
             </p>
           </div>
 

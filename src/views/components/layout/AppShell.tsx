@@ -19,6 +19,7 @@ import {
   Target,
   Trophy,
   Users,
+  UserRound,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
@@ -31,6 +32,10 @@ import { ThemeToggle } from "@/views/components/layout/ThemeToggle";
 import { TimeClock } from "@/views/components/layout/TimeClock";
 
 const GROUPS = [
+  {
+    name: "My cricket",
+    items: [{ to: "/my-game", label: "My game", icon: UserRound }],
+  },
   {
     name: "Matches",
     items: [
@@ -65,6 +70,14 @@ const GROUPS = [
       { to: "/account", label: "Account", icon: Shield },
     ],
   },
+] as const;
+
+/** Everyday players and guests get their own section under the thumb. */
+const PLAYER_TABS = [
+  { to: "/dashboard", label: "Home", icon: LayoutDashboard },
+  { to: "/my-game", label: "My game", icon: UserRound },
+  { to: "/matches", label: "Matches", icon: CalendarDays },
+  { to: "/teams", label: "Players", icon: Users },
 ] as const;
 
 /** The four places reached most often, kept under the thumb on phones. */
@@ -129,7 +142,17 @@ export function AppShell({
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [menuOpen, setMenuOpen] = useState(false);
   const isActive = (to: string) => pathname === to || pathname.startsWith(`${to}/`);
-  const inTabs = TABS.some((t) => isActive(t.to));
+  const tabs = profile?.role === "player" || profile?.role === "guest" ? PLAYER_TABS : TABS;
+  const inTabs = tabs.some((t) => isActive(t.to));
+  // A guest's saved details cannot be reached again after signing out.
+  const leave = () => {
+    if (
+      profile?.isGuest &&
+      !window.confirm("Signing out deletes access to your guest data. Continue?")
+    )
+      return;
+    void signOut();
+  };
 
   return (
     <div className="flex min-h-screen">
@@ -156,7 +179,7 @@ export function AppShell({
               </p>
             </div>
           </div>
-          <Button variant="outline" size="sm" className="mt-3 w-full" onClick={() => signOut()}>
+          <Button variant="outline" size="sm" className="mt-3 w-full" onClick={leave}>
             <LogOut className="size-4" /> Sign out
           </Button>
         </div>
@@ -179,7 +202,7 @@ export function AppShell({
         <main className="mx-auto max-w-6xl px-4 pt-5 pb-28 sm:px-6">
           {profile?.isGuest ? (
             <div className="panel mb-4 flex items-center justify-between gap-3 p-3 text-sm">
-              <p>You are exploring as a guest. Nothing is saved.</p>
+              <p>Guest: your My game data stays only on this device until you sign out.</p>
               <Button size="sm" className="shrink-0" onClick={() => signOut("signup")}>
                 Sign up
               </Button>
@@ -214,7 +237,7 @@ export function AppShell({
           <nav aria-label="All pages">
             <NavGroups isActive={isActive} onPick={() => setMenuOpen(false)} columns />
           </nav>
-          <Button variant="outline" className="w-full" onClick={() => signOut()}>
+          <Button variant="outline" className="w-full" onClick={leave}>
             <LogOut className="size-4" /> Sign out
           </Button>
         </div>
@@ -224,7 +247,7 @@ export function AppShell({
         aria-label="Main"
         className="fixed inset-x-0 bottom-0 z-50 grid h-16 grid-cols-5 border-t border-border bg-card lg:hidden"
       >
-        {TABS.map((tab) => {
+        {tabs.map((tab) => {
           const on = !menuOpen && isActive(tab.to);
           return (
             <Link

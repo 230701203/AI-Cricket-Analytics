@@ -781,6 +781,132 @@ export type Database = {
           },
         ];
       };
+      game_matches: {
+        Row: {
+          balls_bowled: number | null;
+          balls_faced: number | null;
+          catches: number | null;
+          created_at: string;
+          created_by: string;
+          id: string;
+          notes: string;
+          opponent: string;
+          played_on: string;
+          result: string;
+          runs: number | null;
+          runs_conceded: number | null;
+          was_out: boolean;
+          wickets: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          balls_bowled?: number | null;
+          balls_faced?: number | null;
+          catches?: number | null;
+          created_at?: string;
+          created_by?: string;
+          id?: string;
+          notes?: string;
+          opponent?: string;
+          played_on: string;
+          result?: string;
+          runs?: number | null;
+          runs_conceded?: number | null;
+          was_out?: boolean;
+          wickets?: number | null;
+        };
+        Update: {
+          balls_bowled?: number | null;
+          balls_faced?: number | null;
+          catches?: number | null;
+          created_at?: string;
+          created_by?: string;
+          id?: string;
+          notes?: string;
+          opponent?: string;
+          played_on?: string;
+          result?: string;
+          runs?: number | null;
+          runs_conceded?: number | null;
+          was_out?: boolean;
+          wickets?: number | null;
+        };
+        Relationships: [];
+      };
+      game_profiles: {
+        Row: {
+          age: number | null;
+          batting_style: string;
+          bowling_style: string;
+          created_by: string;
+          goals: string;
+          height_cm: number | null;
+          kind: string;
+          level: string;
+          name: string;
+          role: string;
+          squad_size: number | null;
+          updated_at: string;
+          weight_kg: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          age?: number | null;
+          batting_style?: string;
+          bowling_style?: string;
+          created_by?: string;
+          goals?: string;
+          height_cm?: number | null;
+          kind?: string;
+          level?: string;
+          name: string;
+          role?: string;
+          squad_size?: number | null;
+          updated_at?: string;
+          weight_kg?: number | null;
+        };
+        Update: {
+          age?: number | null;
+          batting_style?: string;
+          bowling_style?: string;
+          created_by?: string;
+          goals?: string;
+          height_cm?: number | null;
+          kind?: string;
+          level?: string;
+          name?: string;
+          role?: string;
+          squad_size?: number | null;
+          updated_at?: string;
+          weight_kg?: number | null;
+        };
+        Relationships: [];
+      };
+      game_questions: {
+        Row: {
+          answer: string;
+          created_at: string;
+          created_by: string;
+          id: string;
+          question: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          answer: string;
+          created_at?: string;
+          created_by?: string;
+          id?: string;
+          question: string;
+        };
+        Update: {
+          answer?: string;
+          created_at?: string;
+          created_by?: string;
+          id?: string;
+          question?: string;
+        };
+        Relationships: [];
+      };
       profiles: {
         Row: {
           age_group: string;
