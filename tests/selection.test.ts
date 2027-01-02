@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { pickXI, rankPlayers, type Candidate, type Role } from "../src/services/selection";
+import {
+  pickXI,
+  rankPlayers,
+  totalsByPlayer,
+  type Candidate,
+  type Role,
+} from "../src/services/selection";
 
 const player = (id: string, role: Role, runs: number, wickets = 0): Candidate => {
   const f = {
@@ -64,5 +70,32 @@ describe("rankPlayers", () => {
     const after = pickXI(squad, "t20", [], { excluded: ["bat1"] }).xi;
     expect(after.map((p) => p.id)).not.toContain("bat1");
     expect(after.find((p) => p.id === "bat2")!.rating).toBe(before);
+  });
+});
+
+describe("opponent and ground", () => {
+  const a = player("a", "batter", 400);
+  const b = player("b", "batter", 400);
+  const line = (id: string, match: string, runs: number) => ({
+    player_id: id,
+    match_id: match,
+    batted: true,
+    runs,
+    balls_faced: runs,
+    balls_bowled: 0,
+    runs_conceded: 0,
+    wickets: 0,
+  });
+  const figures = totalsByPlayer([line("b", "m1", 90), line("b", "m2", 110)]);
+
+  it("adds up matches and innings", () => {
+    expect(figures["b"]).toMatchObject({ matches: 2, innings: 2, runs: 200 });
+  });
+
+  it("favours a player with a good record there, and says so", () => {
+    const ranked = rankPlayers([a, b], "test", 0.4, [{ label: "v X", figures }]);
+    expect(ranked[0]!.id).toBe("b");
+    expect(ranked[0]!.contextLines[0]).toContain("v X, 2 matches: 200 runs");
+    expect(ranked[1]!.contextLines[0]).toBe("v X: not played");
   });
 });

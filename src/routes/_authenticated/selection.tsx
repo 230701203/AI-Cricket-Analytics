@@ -8,9 +8,15 @@ import { FormatTabs, SectionState } from "@/views/components/cricket/Analytics";
 import { NativeSelect } from "@/views/components/cricket/NativeSelect";
 import { Button } from "@/views/components/ui/button";
 import { profileQuery } from "@/models/data";
-import { candidatesQuery, openFixturesQuery, saveXI } from "@/models/selectionRepository";
+import {
+  candidatesQuery,
+  contextQuery,
+  openFixturesQuery,
+  saveXI,
+} from "@/models/selectionRepository";
 import { trackedTeamsQuery } from "@/models/teamRepository";
-import { pickXI, type Format, type Pick } from "@/services/selection";
+import { allVenuesQuery } from "@/models/matchRepository";
+import { pickXI, totalsByPlayer, type Format, type Pick } from "@/services/selection";
 
 export const Route = createFileRoute("/_authenticated/selection")({
   head: () => ({ meta: [{ title: "Playing XI — CrickIQ" }] }),
@@ -25,6 +31,8 @@ function SelectionPage() {
   const [format, setFormat] = useState<Format>("t20");
   const [months, setMonths] = useState("12");
   const [basis, setBasis] = useState("0.4");
+  const [opponent, setOpponent] = useState("");
+  const [venue, setVenue] = useState("");
   const [excluded, setExcluded] = useState<string[]>([]);
   const [locked, setLocked] = useState<string[]>([]);
   const [captain, setCaptain] = useState("");
@@ -41,9 +49,34 @@ function SelectionPage() {
   const cutoff = new Date();
   cutoff.setMonth(cutoff.getMonth() - Number(months));
   const recent = (candidates.data ?? []).filter((c) => new Date(c.lastPlayed) >= cutoff);
+  const venues = useQuery(allVenuesQuery);
+  const opponentId = opponent === teamId ? "" : opponent;
+  const ids = recent.map((c) => c.id);
+  const againstOpponent = useQuery({
+    ...contextQuery(ids, format, { opponentId }),
+    enabled: Boolean(opponentId && ids.length),
+  });
+  const atGround = useQuery({
+    ...contextQuery(ids, format, { venueId: venue }),
+    enabled: Boolean(venue && ids.length),
+  });
+  const contexts = [
+    ...(opponentId && againstOpponent.data
+      ? [
+          {
+            label: `v ${teams.data?.find((t) => t.id === opponentId)?.name}`,
+            figures: totalsByPlayer(againstOpponent.data),
+          },
+        ]
+      : []),
+    ...(venue && atGround.data
+      ? [{ label: "At this ground", figures: totalsByPlayer(atGround.data) }]
+      : []),
+  ];
   const { xi, bench, warnings } = pickXI(recent, format, locked, {
     recentWeight: Number(basis),
     excluded,
+    contexts,
   });
   const captainId = xi.some((p) => p.id === captain) ? captain : "";
   const fixtureId = fixtures.data?.some((f) => f.id === fixture) ? fixture : "";
@@ -112,6 +145,28 @@ function SelectionPage() {
           ]}
         />
       </div>
+      <div className="mt-3 grid grid-cols-2 gap-3">
+        <NativeSelect
+          label="Opponent"
+          value={opponentId}
+          onChange={(e) => setOpponent(e.target.value)}
+          options={[
+            { value: "", label: "Any opponent" },
+            ...(teams.data ?? [])
+              .filter((t) => t.id !== teamId)
+              .map((t) => ({ value: t.id, label: t.name })),
+          ]}
+        />
+        <NativeSelect
+          label="Ground"
+          value={venue}
+          onChange={(e) => setVenue(e.target.value)}
+          options={[
+            { value: "", label: "Any ground" },
+            ...(venues.data ?? []).map((v) => ({ value: v.id, label: v.name })),
+          ]}
+        />
+      </div>
       <div className="mt-3">
         <FormatTabs
           value={format}
@@ -123,6 +178,8 @@ function SelectionPage() {
       </div>
 
       <SectionState query={candidates} empty={recent.length === 0} />
+      {opponentId ? <SectionState query={againstOpponent} empty={false} /> : null}
+      {venue ? <SectionState query={atGround} empty={false} /> : null}
 
       {xi.length > 0 ? (
         <section className="panel mt-4 p-4">
@@ -261,6 +318,11 @@ function Performance({ player: p, title }: { player: Pick; title: string }) {
           {p.form ? <span className="font-semibold text-primary"> · {p.form}</span> : null}
           {p.career.matches < 5 ? " · few matches" : ""}
         </p>
+        {p.contextLines.map((text) => (
+          <p key={text} className="text-xs font-medium">
+            {text}
+          </p>
+        ))}
         <p className="text-xs text-muted-foreground">{p.recentLine}</p>
         <p className="text-xs text-muted-foreground">{p.careerLine}</p>
       </div>
