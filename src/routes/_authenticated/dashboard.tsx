@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { BarChart3, CalendarDays, Target, Trophy, Users } from "lucide-react";
+import { CalendarDays, Target, Trophy, Users, Bot, Swords } from "lucide-react";
 
 import { AppShell } from "@/views/components/layout/AppShell";
 import { StatCard } from "@/views/components/cricket/StatCard";
@@ -11,10 +11,16 @@ import {
   SectionState,
   SimpleBars,
 } from "@/views/components/cricket/Analytics";
-import { Button } from "@/views/components/ui/button";
 import { profileQuery } from "@/models/data";
 import { leadersQuery, overviewQuery, recentResultsQuery } from "@/models/analyticsRepository";
 import type { Format } from "@/models/teamRepository";
+
+const QUICK = [
+  { to: "/selection", icon: Target, label: "Pick a Playing XI", hint: "Rated on performance" },
+  { to: "/matches", icon: CalendarDays, label: "Score a match", hint: "Ball by ball" },
+  { to: "/opponent", icon: Swords, label: "Study an opponent", hint: "Form and head to head" },
+  { to: "/assistant", icon: Bot, label: "Ask the AI coach", hint: "Tactics and training" },
+] as const;
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
@@ -43,14 +49,16 @@ function Dashboard() {
     <AppShell
       title={`Welcome back, ${profile?.full_name?.split(" ")[0] ?? ""}`}
       subtitle="India, Australia, England, Pakistan and New Zealand over the last three years."
-      actions={
-        <Button asChild size="sm">
-          <Link to="/analytics">
-            <BarChart3 className="mr-1.5 size-4" /> Analytics
-          </Link>
-        </Button>
-      }
     >
+      <nav aria-label="Quick actions" className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {QUICK.map((q) => (
+          <Link key={q.to} to={q.to} className="panel flex flex-col gap-2 p-4 hover:border-primary">
+            <q.icon className="size-6 text-primary" />
+            <span className="font-semibold leading-tight">{q.label}</span>
+            <span className="text-xs text-muted-foreground">{q.hint}</span>
+          </Link>
+        ))}
+      </nav>
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <StatCard label="Matches" value={overview.data?.matches ?? "-"} icon={Trophy} />
         <StatCard label="Players" value={overview.data?.players ?? "-"} icon={Users} />

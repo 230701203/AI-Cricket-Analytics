@@ -9,14 +9,11 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default:
-          "bg-primary text-primary-foreground shadow-md hover:bg-primary/95 hover:shadow-[0_10px_25px_-5px_oklch(0.74_0.18_148/0.35),0_4px_10px_-2px_oklch(0.74_0.18_148/0.2)]",
-        destructive:
-          "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/95 hover:shadow-[0_10px_25px_-5px_oklch(0.62_0.21_22/0.35)]",
+        default: "bg-primary text-primary-foreground shadow-md hover:bg-primary/95",
+        destructive: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/95",
         outline:
-          "border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground hover:border-primary/60 hover:shadow-[0_6px_20px_-4px_rgba(0,0,0,0.5)]",
-        secondary:
-          "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/90 hover:shadow-[0_6px_20px_-4px_rgba(0,0,0,0.4)]",
+          "border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground hover:border-primary/60",
+        secondary: "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/90",
         ghost: "hover:bg-accent hover:text-accent-foreground hover:shadow-sm",
         link: "text-primary underline-offset-4 hover:underline hover:scale-[1.02] hover:shadow-none hover:brightness-100",
       },

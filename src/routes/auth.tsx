@@ -56,7 +56,7 @@ function AuthPage() {
       <div className="absolute top-4 right-4 z-30">
         <TimeClock />
       </div>
-      <div className="relative hidden lg:block">
+      <div className="dark relative hidden bg-background text-foreground lg:block">
         <img
           src={heroImage}
           alt="Floodlit cricket stadium"

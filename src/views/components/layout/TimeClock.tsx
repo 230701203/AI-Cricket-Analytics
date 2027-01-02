@@ -48,8 +48,8 @@ export function TimeClock({ className = "" }: { className?: string }) {
       title={`Live System Clock: ${dateStr} ${timeStr}`}
     >
       <span className="relative flex size-2">
-        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
-        <span className="relative inline-flex size-2 rounded-full bg-emerald-500"></span>
+        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75"></span>
+        <span className="relative inline-flex size-2 rounded-full bg-primary"></span>
       </span>
       <Clock className="size-3.5 text-primary animate-pulse" />
       <span className="font-semibold tracking-tight">{timeStr}</span>
