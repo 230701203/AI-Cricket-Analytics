@@ -93,7 +93,7 @@ const modules = [
 function Landing() {
   return (
     <div className="min-h-screen">
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur">
+      <header className="fixed inset-x-0 top-0 z-50 border-b border-border/60 bg-card">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
           <div className="flex items-center gap-2">
             <span className="grid size-8 place-items-center rounded-md bg-primary text-primary-foreground">
@@ -124,7 +124,7 @@ function Landing() {
         </div>
       </header>
 
-      <section className="relative flex min-h-[92vh] items-center overflow-hidden pt-16">
+      <section className="dark relative flex min-h-[92vh] items-center overflow-hidden bg-background pt-16 text-foreground">
         <img
           src={heroImage}
           alt="Floodlit international cricket stadium seen from behind the bowler's arm"
