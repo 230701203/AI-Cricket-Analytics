@@ -1,6 +1,8 @@
 name: Import Cricsheet matches
-# Run by hand from the Actions tab. Needs a repository secret called DATABASE_URL.
+# Runs every Monday, or by hand from the Actions tab. Needs a repository secret called DATABASE_URL.
 on:
+  schedule:
+    - cron: "30 2 * * 1" # Mondays 02:30 UTC (08:00 in India)
   workflow_dispatch:
     inputs:
       dry_run:

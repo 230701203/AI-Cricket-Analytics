@@ -44,6 +44,9 @@ string, then put your database password in it. Treat it like a password.
 2. Open **Actions > Import Cricsheet matches > Run workflow**. The button appears once the workflow
    is merged into `main`.
 
+Once merged, it also runs by itself every Monday. GitHub pauses scheduled runs after 60 days without
+repository activity; turn them back on from the **Actions** tab.
+
 **On a computer:** `DATABASE_URL="..." npm run import:cricsheet`. Add `-- --dry-run` to count without writing.
 
 The free plan allows 500 MB. Check the size under **Reports > Database** after the first import.
