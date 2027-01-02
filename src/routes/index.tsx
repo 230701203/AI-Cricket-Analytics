@@ -24,13 +24,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "CrickIQ turns 3 years of T20 international data from India, Australia, England, South Africa, Pakistan, New Zealand, West Indies and Sri Lanka into playing XI recommendations, pitch reads and live scoring.",
+          "Three years of men's international cricket from India, Australia, England, Pakistan and New Zealand: analytics, team selection, live match scoring and AI analysis.",
       },
       { property: "og:title", content: "CrickIQ — AI Cricket Analytics & Squad Selection" },
       {
         property: "og:description",
         content:
-          "Playing XI recommendations, pitch analysis, opponent breakdowns and live ball-by-ball scoring in one platform.",
+          "Playing XI suggestions, pitch and opponent analysis and ball-by-ball scoring in one app.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -44,49 +44,49 @@ const modules = [
     to: "/dashboard",
     icon: Sparkles,
     title: "Command Dashboard",
-    body: "Centralized workspace: squad strength charts, tactical reads, and AI insights.",
+    body: "Recent international results and the leading run scorers and wicket takers.",
   },
   {
     to: "/teams",
     icon: Users,
-    title: "Squad Management",
-    body: "200 current international players across 8 teams with 3-year T20I records, roles and styles.",
+    title: "Teams & Players",
+    body: "Squads of five teams with Test, ODI and T20I records and estimated roles.",
   },
   {
     to: "/selection",
     icon: Target,
     title: "Playing XI Recommendation",
-    body: "Constraint-aware XI built from impact scores, pitch read and squad balance rules.",
+    body: "A suggested XI from recent form, balanced between batting, bowling and keeping.",
   },
   {
     to: "/pitch",
     icon: Activity,
-    title: "AI Pitch Analysis",
-    body: "Enter grass, moisture, hardness, cracks, bounce, and dew to get a conditions verdict.",
+    title: "Pitch Analysis",
+    body: "A ground's scoring record plus the conditions you observe, explained by AI.",
   },
   {
     to: "/opponent",
     icon: Brain,
     title: "Opponent Analysis",
-    body: "Phase-by-phase batting and bowling matchups with clear plans against each threat.",
+    body: "Recent form, head-to-head record and a win estimate, with AI tactical notes.",
   },
   {
     to: "/development",
     icon: LineChart,
     title: "Player Development",
-    body: "Weakness detection versus pace and spin by phase, with tailored drill recommendations.",
+    body: "Training plans from a player's figures, with progress tracking.",
   },
   {
     to: "/analytics",
     icon: BarChart3,
-    title: "Analytics Hub",
-    body: "Multi-dimensional team rankings, strike-rate scatter plots, and par scores.",
+    title: "Analytics",
+    body: "Team win rates, player leaderboards and ground averages.",
   },
   {
     to: "/reports",
     icon: ShieldCheck,
-    title: "Reports & Exports",
-    body: "Custom player sheets and standings with CSV, JSON, and Print layouts.",
+    title: "Reports",
+    body: "Player, result, ground and points table reports as PDF.",
   },
 ];
 
@@ -109,15 +109,15 @@ function Landing() {
               Data
             </a>
             <a href="#ai" className="transition-colors hover:text-foreground">
-              AI Models
+              AI
             </a>
           </nav>
           <div className="flex items-center gap-2.5">
-            <TimeClock />
+            <TimeClock className="hidden sm:flex" />
             <Button asChild variant="outline" size="sm">
               <Link to="/auth">Sign In</Link>
             </Button>
-            <Button asChild size="sm">
+            <Button asChild size="sm" className="hidden sm:inline-flex">
               <Link to="/dashboard">Open Dashboard</Link>
             </Button>
           </div>
@@ -134,14 +134,13 @@ function Landing() {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/85 to-background/40" />
         <div className="relative mx-auto w-full max-w-6xl px-5 py-20">
-          <p className="label-caps">T20 internationals · last 3 years · 8 nations</p>
+          <p className="label-caps">Tests · ODIs · T20Is · last 3 years</p>
           <h1 className="mt-4 max-w-3xl text-5xl leading-[1.05] font-semibold sm:text-6xl md:text-7xl">
             Pick the right XI before the toss, not after the post-mortem.
           </h1>
           <p className="mt-6 max-w-2xl text-lg text-muted-foreground">
-            CrickIQ is a decision-support platform for cricket coaches and team staff. Real
-            international player records, live ball-by-ball scoring, and explainable AI that tells
-            you <em>why</em> it recommends a selection — never just a number.
+            CrickIQ is a decision-support app for cricket coaches and team staff: real international
+            match records, ball-by-ball scoring, and suggestions that show the figures behind them.
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-3">
             <Button asChild size="lg">
@@ -153,10 +152,10 @@ function Landing() {
           </div>
           <dl className="mt-14 grid max-w-3xl grid-cols-2 gap-6 sm:grid-cols-4">
             {[
-              ["200", "International players"],
-              ["8", "Nations covered"],
-              ["22", "Venue profiles"],
-              ["12", "AI decision tools"],
+              ["5", "National teams"],
+              ["3", "Match formats"],
+              ["3", "Years of matches"],
+              ["PDF", "Report downloads"],
             ].map(([v, l]) => (
               <div key={l}>
                 <dd className="stat-value gradient-text">{v}</dd>
@@ -172,8 +171,8 @@ function Landing() {
           Everything a support staff actually does
         </h2>
         <p className="mt-3 max-w-2xl text-muted-foreground">
-          Built module by module: management, coach, analyst and player each get their own dashboard
-          on top of one shared statistics engine.
+          Selection, analysis, scoring and player development, all working from the same match
+          records.
         </p>
         <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {modules.map((m) => (
@@ -204,18 +203,16 @@ function Landing() {
               Real international records. No invented players.
             </h2>
             <p className="mt-4 text-muted-foreground">
-              Every player in CrickIQ is a current international from India, Australia, England,
-              South Africa, Pakistan, New Zealand, West Indies or Sri Lanka, with their
-              last-three-year T20I batting and bowling record plus a career record. Franchise (IPL)
-              data is deliberately excluded so selection logic stays true to international
-              conditions.
+              Figures come from ball-by-ball records of men's internationals involving India,
+              Australia, England, Pakistan and New Zealand, published by Cricsheet (ODC-BY).
+              Franchise leagues such as the IPL are left out.
             </p>
             <ul className="mt-6 space-y-3 text-sm">
               {[
-                "Batting: runs, balls, average, strike rate, fifties, hundreds, high score",
-                "Bowling: wickets, overs, economy, average, best figures",
-                "Phase splits: powerplay / middle / death versus pace and spin",
-                "Venues: average first-innings score and pace-vs-spin bias",
+                "Batting: runs, average and strike rate",
+                "Bowling: wickets and economy",
+                "Recent form over each player's last ten matches per format",
+                "Grounds: matches played and average first-innings score",
               ].map((t) => (
                 <li key={t} className="flex gap-3">
                   <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" />
@@ -249,17 +246,17 @@ function Landing() {
         />
         <div className="order-1 lg:order-2">
           <p className="label-caps">Explainable AI</p>
-          <h2 className="mt-3 text-4xl font-semibold">Every recommendation shows its working</h2>
+          <h2 className="mt-3 text-4xl font-semibold">Figures first, explanation second</h2>
           <p className="mt-4 text-muted-foreground">
-            Predictions come from transparent statistical models — team rating, squad impact, venue
-            profile and your pitch inputs — and each one lists the factors that moved the number.
+            Statistics and estimates are calculated from stored matches. AI explains them in plain
+            language and can be wrong, so check it before acting.
           </p>
           <div className="mt-8 grid gap-3 sm:grid-cols-2">
             {[
-              ["Winner prediction", "Logistic blend of rating, impact, venue and pitch"],
-              ["XI recommendation", "Greedy selection under balance constraints"],
-              ["Pitch intelligence", "Bi-directional pace/spin analysis with par totals"],
-              ["Weakness detection", "Phase splits versus the player's own baseline"],
+              ["Win estimate", "Recent form, head to head and record at the ground"],
+              ["XI suggestion", "Best-rated players under team balance rules"],
+              ["Pitch analysis", "Ground history and your own observations"],
+              ["Training plans", "Priorities and drills from a player's figures"],
             ].map(([t, s]) => (
               <div key={t} className="panel p-4">
                 <p className="font-display text-lg">{t}</p>
@@ -274,7 +271,7 @@ function Landing() {
         <div className="mx-auto max-w-3xl px-5 py-24 text-center">
           <h2 className="text-4xl font-semibold sm:text-5xl">Ready for the next series?</h2>
           <p className="mt-4 text-muted-foreground">
-            Create your account, pick your role, and build your first fixture in under a minute.
+            Create your account and set up your first match.
           </p>
           <Button asChild size="lg" className="mt-8">
             <Link to="/dashboard">Enter CrickIQ</Link>
@@ -284,7 +281,7 @@ function Landing() {
 
       <footer className="border-t border-border/60 py-8">
         <p className="mx-auto max-w-6xl px-5 text-sm text-muted-foreground">
-          CrickIQ · T20 international analytics and team management.
+          CrickIQ · International cricket analytics and team management.
         </p>
       </footer>
     </div>
