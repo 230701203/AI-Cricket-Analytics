@@ -38,10 +38,24 @@ describe("sign-up validation", () => {
     password: "longenough",
     fullName: "Test User",
     organization: "",
+    role: "coach" as const,
+    dateOfBirth: "1995-04-02",
+    city: "Pune",
+    experienceYears: "",
+    level: "Club",
+    playingRole: "",
+    battingStyle: "",
+    bowlingStyle: "",
+    ageGroup: "",
   };
 
-  it("accepts a valid form and drops any role sent by the client", () => {
-    expect(signUpSchema.parse({ ...valid, role: "management" })).toEqual(valid);
+  it("accepts coach or player only", () => {
+    expect(signUpSchema.parse(valid)).toEqual(valid);
+    expect(signUpSchema.safeParse({ ...valid, role: "management" }).success).toBe(false);
+  });
+
+  it("asks players for their playing role", () => {
+    expect(signUpSchema.safeParse({ ...valid, role: "player" }).success).toBe(false);
   });
 
   it("rejects short passwords and bad emails", () => {

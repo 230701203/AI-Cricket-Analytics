@@ -18,8 +18,20 @@ export const profileQuery = queryOptions({
     return {
       id: user.id,
       email: user.email ?? "",
-      full_name: profile?.full_name || user.email?.split("@")[0] || "User",
+      full_name:
+        profile?.full_name || user.email?.split("@")[0] || (user.is_anonymous ? "Guest" : "User"),
       organization: profile?.organization ?? "",
+      isGuest: user.is_anonymous === true,
+      details: {
+        dateOfBirth: profile?.date_of_birth ?? "",
+        city: profile?.city ?? "",
+        experienceYears: profile?.experience_years?.toString() ?? "",
+        level: profile?.level ?? "",
+        playingRole: profile?.playing_role ?? "",
+        battingStyle: profile?.batting_style ?? "",
+        bowlingStyle: profile?.bowling_style ?? "",
+        ageGroup: profile?.age_group ?? "",
+      },
       role: (roles?.[0]?.role ?? "player") as AppRole,
     };
   },

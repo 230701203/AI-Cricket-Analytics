@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { ZodError } from "zod";
 
 import { sendPasswordReset, updatePassword, updateProfile } from "@/models/authRepository";
 import { newPasswordSchema, profileSchema, type ProfileInput } from "@/models/authSchemas";
@@ -20,7 +21,12 @@ export function useAccount() {
       await queryClient.invalidateQueries({ queryKey: qk.profile });
       toast.success("Profile saved");
     },
-    onError: () => toast.error("Could not save. Check the name and try again."),
+    onError: (e) =>
+      toast.error(
+        e instanceof ZodError
+          ? (e.issues[0]?.message ?? "Check your details")
+          : "Could not save. Try again.",
+      ),
   });
 
   const changePassword = useMutation({

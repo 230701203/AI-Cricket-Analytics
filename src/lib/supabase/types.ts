@@ -783,6 +783,14 @@ export type Database = {
       };
       profiles: {
         Row: {
+          age_group: string;
+          batting_style: string;
+          bowling_style: string;
+          city: string;
+          date_of_birth: string | null;
+          experience_years: number | null;
+          level: string;
+          playing_role: string;
           avatar_url: string | null;
           created_at: string;
           full_name: string;
@@ -792,6 +800,14 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          age_group?: string;
+          batting_style?: string;
+          bowling_style?: string;
+          city?: string;
+          date_of_birth?: string | null;
+          experience_years?: number | null;
+          level?: string;
+          playing_role?: string;
           avatar_url?: string | null;
           created_at?: string;
           full_name?: string;
@@ -800,6 +816,14 @@ export type Database = {
           organization_id?: string | null;
         };
         Update: {
+          age_group?: string;
+          batting_style?: string;
+          bowling_style?: string;
+          city?: string;
+          date_of_birth?: string | null;
+          experience_years?: number | null;
+          level?: string;
+          playing_role?: string;
           avatar_url?: string | null;
           created_at?: string;
           full_name?: string;
@@ -1221,10 +1245,14 @@ export type Database = {
         Returns: boolean;
       };
       manages: { Args: { _owner: string }; Returns: boolean };
+      set_my_role: {
+        Args: { _role: Database["public"]["Enums"]["app_role"] };
+        Returns: undefined;
+      };
       refresh_player_profiles: { Args: never; Returns: undefined };
     };
     Enums: {
-      app_role: "management" | "coach" | "analyst" | "player";
+      app_role: "management" | "coach" | "analyst" | "player" | "guest";
       cricket_format: "t20" | "odi" | "test";
       data_source: "manual" | "cricsheet" | "cricapi";
       match_status: "scheduled" | "live" | "completed" | "abandoned";
@@ -1352,7 +1380,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["management", "coach", "analyst", "player"],
+      app_role: ["management", "coach", "analyst", "player", "guest"],
       cricket_format: ["t20", "odi", "test"],
       data_source: ["manual", "cricsheet", "cricapi"],
       match_status: ["scheduled", "live", "completed", "abandoned"],

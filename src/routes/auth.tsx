@@ -1,9 +1,11 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Sparkles } from "lucide-react";
 
 import { usePasswordReset } from "@/controllers/useAccount";
 import { useAuthActions } from "@/controllers/useAuthActions";
+import { EMPTY_DETAILS, type SignUpInput } from "@/models/authSchemas";
+import { ProfileFields } from "@/views/components/auth/ProfileFields";
 import { redirectIfSignedIn } from "@/controllers/guards";
 import { Button } from "@/views/components/ui/button";
 import { Input } from "@/views/components/ui/input";
@@ -34,12 +36,13 @@ export const Route = createFileRoute("/auth")({
 
 function AuthPage() {
   const navigate = useNavigate();
-  const { loading, signIn: doSignIn, signUp: doSignUp } = useAuthActions();
+  const { loading, signIn: doSignIn, signUp: doSignUp, enterAsGuest } = useAuthActions();
   const reset = usePasswordReset();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [fullName, setFullName] = useState("");
-  const [organization, setOrganization] = useState("");
+  const [details, setDetails] = useState(EMPTY_DETAILS);
+  const [startTab] = useState(() => sessionStorage.getItem("auth-tab") ?? "signin");
+  useEffect(() => sessionStorage.removeItem("auth-tab"), []);
 
   async function signIn(e: React.FormEvent) {
     e.preventDefault();
@@ -48,7 +51,13 @@ function AuthPage() {
 
   async function signUp(e: React.FormEvent) {
     e.preventDefault();
-    if (await doSignUp({ email, password, fullName, organization })) navigate({ to: "/dashboard" });
+    // The schema rejects an unchosen role with a message.
+    const values = { ...details, email, password } as SignUpInput;
+    if (await doSignUp(values)) navigate({ to: "/dashboard" });
+  }
+
+  async function guest() {
+    if (await enterAsGuest()) navigate({ to: "/dashboard" });
   }
 
   return (
@@ -84,9 +93,11 @@ function AuthPage() {
       <div className="flex items-center justify-center px-5 py-12">
         <div className="w-full max-w-md">
           <h1 className="font-display text-3xl font-semibold">Welcome to CrickIQ</h1>
-          <p className="mt-2 text-sm text-muted-foreground">Sign in or create an account.</p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Sign in as a coach or player, or look around as a guest.
+          </p>
 
-          <Tabs defaultValue="signin" className="mt-6">
+          <Tabs defaultValue={startTab} className="mt-6">
             <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger value="signin">Sign in</TabsTrigger>
               <TabsTrigger value="signup">Create account</TabsTrigger>
@@ -131,24 +142,7 @@ function AuthPage() {
 
             <TabsContent value="signup">
               <form onSubmit={signUp} className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="name">Full name</Label>
-                  <Input
-                    id="name"
-                    required
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="org">Team / organisation</Label>
-                  <Input
-                    id="org"
-                    placeholder="e.g. State Academy"
-                    value={organization}
-                    onChange={(e) => setOrganization(e.target.value)}
-                  />
-                </div>
+                <ProfileFields value={details} onChange={setDetails} />
                 <div className="space-y-2">
                   <Label htmlFor="email2">Email</Label>
                   <Input
@@ -176,6 +170,15 @@ function AuthPage() {
               </form>
             </TabsContent>
           </Tabs>
+
+          <div className="mt-6 border-t border-border pt-4">
+            <Button variant="outline" className="w-full" disabled={loading} onClick={guest}>
+              Continue as guest
+            </Button>
+            <p className="mt-2 text-center text-xs text-muted-foreground">
+              No sign-up. You can explore, but not save or use AI features.
+            </p>
+          </div>
 
           <p className="mt-6 text-center text-xs text-muted-foreground">
             <Link to="/" className="underline">

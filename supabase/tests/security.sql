@@ -77,6 +77,35 @@ select pg_temp.check('management cannot change them',
   pg_temp.denied($q$delete from public.matches where source = 'manual'$q$));
 select pg_temp.check('management cannot read chats', (select count(*) from public.ai_conversations) = 0);
 
+-- Coach sign-up with details, and a guest
+reset role;
+insert into auth.users (id, email, raw_user_meta_data, is_anonymous) values
+  ('00000000-0000-0000-0000-00000000000d', 'coach@x.test',
+   '{"full_name":"Cara","role":"coach","date_of_birth":"1990-05-01","city":"Pune","experience_years":"6"}', false),
+  ('00000000-0000-0000-0000-00000000000e', null, '{"role":"coach","date_of_birth":"not a date"}', true);
+select pg_temp.check('coach sign-up keeps its details', (
+  select r.role = 'coach' and p.city = 'Pune' and p.experience_years = 6 and p.date_of_birth = '1990-05-01'
+  from public.profiles p join public.user_roles r on r.user_id = p.id
+  where p.id = '00000000-0000-0000-0000-00000000000d'));
+select pg_temp.check('guests are always guests',
+  (select role from public.user_roles where user_id = '00000000-0000-0000-0000-00000000000e') = 'guest');
+
+set role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000e', false);
+select set_config('request.jwt.claims', '{"is_anonymous": true}', false);
+select pg_temp.check('guests can look around', (select count(*) from public.teams) > 0);
+select pg_temp.check('guests cannot save a match',
+  pg_temp.denied($q$insert into public.matches (home_team_id, away_team_id)
+    select a.id, b.id from public.teams a, public.teams b where a.short_name = 'IND' and b.short_name = 'ENG'$q$));
+select pg_temp.check('guests cannot save a chat',
+  pg_temp.denied($q$insert into public.ai_conversations (title) values ('x')$q$));
+select public.set_my_role('coach');
+select pg_temp.check('guests cannot become coaches',
+  (select role from public.user_roles where user_id = auth.uid()) = 'guest');
+select pg_temp.check('nobody can make themselves management',
+  pg_temp.denied($q$update public.user_roles set role = 'management'$q$));
+select set_config('request.jwt.claims', '', false);
+
 reset role;
 set role anon;
 select pg_temp.check('signed-out visitors read nothing',

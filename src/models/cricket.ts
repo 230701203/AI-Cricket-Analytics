@@ -1,6 +1,6 @@
 /** Cricket domain types (Model layer). */
 
-export type AppRole = "management" | "coach" | "analyst" | "player";
+export type AppRole = "management" | "coach" | "analyst" | "player" | "guest";
 export type PlayerRole = "batter" | "bowler" | "all-rounder" | "wicketkeeper";
 
 export interface Team {
@@ -89,4 +89,5 @@ export const ROLE_LABELS: Record<AppRole, string> = {
   coach: "Coach",
   analyst: "Analyst",
   player: "Player",
+  guest: "Guest",
 };
